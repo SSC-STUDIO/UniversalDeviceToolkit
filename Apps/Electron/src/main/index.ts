@@ -760,12 +760,16 @@ function createWindow(): void {
         }
       : process.platform === 'linux'
         ? {
-            // Linux: frameless custom title bar like Windows. backgroundMaterial
-            // (mica/acrylic) is a Windows-only API — Electron ignores it on
-            // Linux. Match the renderer: dark #202020, light mica-approx chrome
+            // Linux: keep the desktop environment's own title bar and window
+            // buttons (server-side decorations). The renderer hides its custom
+            // caption buttons on Linux; drawing Windows-style buttons over a
+            // client-side frame ignores the KDE/GNOME conventions the rest of
+            // the desktop follows. backgroundMaterial (mica/acrylic) is a
+            // Windows-only API — Electron ignores it on Linux. Match the
+            // renderer: dark #202020, light mica-approx chrome
             // (WindowBackdrop.css --udt-mica-chrome ≈ #d5ded5).
             autoHideMenuBar: true,
-            frame: false,
+            frame: true,
             backgroundColor: linuxWindowBackgroundColor(),
             backgroundMaterial: 'none' as const
           }

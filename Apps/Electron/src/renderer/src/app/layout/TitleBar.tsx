@@ -30,6 +30,9 @@ export default function TitleBar(): React.JSX.Element {
   // macOS uses the native traffic lights (red/yellow/green) instead of the
   // custom right-aligned caption buttons; leave room for them on the left.
   const isMac = window.bridge?.platform === 'darwin'
+  // Linux keeps the desktop environment's own title bar and window buttons, so
+  // the in-app bar drops both the caption buttons and the duplicated title.
+  const isLinux = window.bridge?.platform === 'linux'
 
   useEffect(() => {
     let disposed = false
@@ -91,9 +94,11 @@ export default function TitleBar(): React.JSX.Element {
   return (
     <>
       <div className={`udt-titlebar udt-titlebar--original${isMac ? ' udt-titlebar--mac' : ''}`}>
-        <span className="udt-titlebar__title" style={DRAG_STYLE} onDoubleClick={toggleMaximize}>
-          <span className="udt-titlebar__title-text" title={windowTitle}>{windowTitle}</span>
-        </span>
+        {!isLinux && (
+          <span className="udt-titlebar__title" style={DRAG_STYLE} onDoubleClick={toggleMaximize}>
+            <span className="udt-titlebar__title-text" title={windowTitle}>{windowTitle}</span>
+          </span>
+        )}
         {/* Right chrome: Log + device stay immediately before caption buttons (Electron parity). */}
         <div className="udt-titlebar__chrome" style={NO_DRAG_STYLE}>
           {/* Native title tooltips: antd Tooltip here would pull the rc-trigger
@@ -120,7 +125,7 @@ export default function TitleBar(): React.JSX.Element {
               </button>
             </div>
           </div>
-          {!isMac && (
+          {!isMac && !isLinux && (
           <div className="udt-titlebar__window-controls">
             <button
               type="button"
