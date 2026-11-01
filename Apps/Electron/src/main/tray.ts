@@ -1,4 +1,14 @@
-import { app, BrowserWindow, Tray, nativeImage, nativeTheme, screen, type Rectangle } from 'electron'
+import {
+  app,
+  BrowserWindow,
+  Menu,
+  Tray,
+  nativeImage,
+  nativeTheme,
+  screen,
+  type MenuItemConstructorOptions,
+  type Rectangle
+} from 'electron'
 import { existsSync } from 'fs'
 import { join } from 'path'
 import {
@@ -276,6 +286,51 @@ async function buildPopupNodes(): Promise<TrayPopupNode[]> {
   return nodes
 }
 
+/**
+ * Linux tray menus are rendered by the desktop shell through StatusNotifierItem
+ * (KDE Plasma, with an AppIndicator extension on GNOME). The shell owns the
+ * placement, which is why this path exists: a Wayland client cannot position a
+ * popup of its own, so the custom flyout would open wherever the compositor
+ * decides.
+ */
+function buildNativeTrayMenu(nodes: TrayPopupNode[]): Menu {
+  const template: MenuItemConstructorOptions[] = []
+  for (const node of nodes) {
+    if (node.type === 'separator') {
+      template.push({ type: 'separator' })
+      continue
+    }
+    if (node.type === 'header') {
+      template.push({ label: node.badge ? `${node.label}  ${node.badge}` : node.label, enabled: false })
+      continue
+    }
+    if (node.type === 'item') {
+      template.push({ label: node.label, click: () => handlePopupCommand(node.cmd) })
+      continue
+    }
+    template.push({
+      label: node.label ?? '',
+      submenu: node.items.map((item) => ({
+        type: 'radio' as const,
+        label: item.label,
+        checked: item.active === true,
+        click: () => handlePopupCommand(item.cmd)
+      }))
+    })
+  }
+  return Menu.buildFromTemplate(template)
+}
+
+async function refreshNativeTrayMenu(): Promise<void> {
+  if (!tray || process.platform !== 'linux') return
+  try {
+    const nodes = await buildPopupNodes()
+    tray.setContextMenu(buildNativeTrayMenu(nodes))
+  } catch (error) {
+    console.error('[tray] failed to build the native menu:', error)
+  }
+}
+
 function handlePopupCommand(cmd: string): void {
   if (cmd === 'open') {
     showWindow(getWindow?.() ?? null)
@@ -334,6 +389,10 @@ function scheduleRebuild(delayMs = 50): void {
   if (refreshTimer) clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
     refreshTimer = null
+    if (process.platform === 'linux') {
+      void refreshNativeTrayMenu()
+      return
+    }
     if (!isTrayPopupVisible() || !lastTrayBounds) return
     void openFlyout(lastTrayBounds)
   }, delayMs)
@@ -378,11 +437,9 @@ export function initTray(getWin: () => BrowserWindow | null, options?: TrayOptio
   // GNOME hides tray icons unless the "AppIndicator and KStatusNotifierItem
   // Support" extension is installed, so on some desktops the tray does not
   // exist at all; the window itself remains the primary entry point there.
-  tray.on('click', (_event, bounds) => {
-    if (process.platform === 'linux') {
-      void openFlyout(bounds)
-      return
-    }
+  tray.on('click', (_event, _bounds) => {
+    // Linux: the StatusNotifierItem menu is drawn by the desktop shell.
+    if (process.platform === 'linux') return
     hideTrayPopup()
     showWindow(getWindow?.() ?? null)
   })
@@ -391,10 +448,12 @@ export function initTray(getWin: () => BrowserWindow | null, options?: TrayOptio
     showWindow(getWindow?.() ?? null)
   })
   tray.on('right-click', (_event, bounds) => {
+    if (process.platform === 'linux') return
     void openFlyout(bounds)
   })
 
   nativeTheme.on('updated', onNativeThemeUpdated)
+  if (process.platform === 'linux') void refreshNativeTrayMenu()
 }
 
 function onNativeThemeUpdated(): void {
