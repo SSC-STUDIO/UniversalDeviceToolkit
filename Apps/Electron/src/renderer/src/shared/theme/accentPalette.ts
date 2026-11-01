@@ -112,6 +112,12 @@ const SURFACE_VARIABLES: ReadonlyArray<{ slot: keyof AccentPalette; variable: st
 /** Applies the tinted palette to the document surface variables. */
 export function applyAccentSurfacePalette(palette: AccentPalette): void {
   const root = document.documentElement
+  // Windows paints the accent-tinted chrome over a DWM mica backdrop, so the
+  // tint never reads as a flat colour. Linux has no native material (Electron
+  // maps backgroundMaterial to nothing there), so the same blend turns the
+  // whole window navy. Keep Linux surfaces neutral; the accent still drives
+  // buttons, selection and progress fills.
+  if (root.dataset.platform === 'linux') return
   for (const { slot, variable } of SURFACE_VARIABLES) {
     root.style.setProperty(variable, palette[slot])
   }
