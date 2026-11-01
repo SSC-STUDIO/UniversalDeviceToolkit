@@ -1,0 +1,6 @@
+# Universal Device Toolkit: re-apply sysfs permissions when the Lenovo platform
+# device (ideapad_laptop or legion_laptop) or the keyboard backlight LED is
+# (re)registered.
+ACTION=="add|change", SUBSYSTEM=="leds", KERNEL=="*kbd_backlight*", RUN+="/usr/local/lib/udt/udt-linux-permissions.sh"
+ACTION=="add|change", SUBSYSTEM=="platform", KERNEL=="VPC2004:*", RUN+="/usr/local/lib/udt/udt-linux-permissions.sh"
+ACTION=="add|change", SUBSYSTEM=="platform", KERNEL=="legion", RUN+="/usr/local/lib/udt/udt-linux-permissions.sh"

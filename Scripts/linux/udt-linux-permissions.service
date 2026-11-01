@@ -1,0 +1,11 @@
+[Unit]
+Description=Universal Device Toolkit sysfs permission setup
+After=systemd-udev-settle.service
+Wants=systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/udt/udt-linux-permissions.sh
+
+[Install]
+WantedBy=multi-user.target

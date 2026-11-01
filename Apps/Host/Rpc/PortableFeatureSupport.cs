@@ -24,7 +24,10 @@ internal static class PortableFeatureSupport
     public static bool IsSupported(string feature) => feature switch
     {
         "powerMode" => PowerProvider() is { IsAvailable: true },
-        "battery" => ChargeThresholdAvailable(),
+        "battery" => ChargeThresholdAvailable() || ConservationModeAvailable(),
+        "whiteKeyboard" => WhiteKeyboardAvailable(),
+        "fnLock" => FnLockAvailable(),
+        "alwaysOnUsb" => UsbChargingAvailable(),
         _ => false
     };
 
@@ -32,6 +35,9 @@ internal static class PortableFeatureSupport
     {
         "powerMode" => "PowerModeState",
         "battery" => "BatteryState",
+        "whiteKeyboard" => "WhiteKeyboardBacklightState",
+        "fnLock" => "FnLockState",
+        "alwaysOnUsb" => "AlwaysOnUSBState",
         _ => "Unsupported"
     };
 
@@ -54,9 +60,31 @@ internal static class PortableFeatureSupport
 
         if (feature == "battery")
         {
-            if (!ChargeThresholdAvailable())
+            if (!ChargeThresholdAvailable() && !ConservationModeAvailable())
                 return Task.FromResult(Unsupported());
             return Task.FromResult(BridgeResult.Ok(new { states = new[] { "Conservation", "Normal" } }));
+        }
+
+        if (feature == "whiteKeyboard")
+        {
+            if (!WhiteKeyboardAvailable())
+                return Task.FromResult(Unsupported());
+            var states = WhiteKeyboardLevels();
+            return Task.FromResult(BridgeResult.Ok(new { states }));
+        }
+
+        if (feature == "fnLock")
+        {
+            if (!FnLockAvailable())
+                return Task.FromResult(Unsupported());
+            return Task.FromResult(BridgeResult.Ok(new { states = new[] { "Off", "On" } }));
+        }
+
+        if (feature == "alwaysOnUsb")
+        {
+            if (!UsbChargingAvailable())
+                return Task.FromResult(Unsupported());
+            return Task.FromResult(BridgeResult.Ok(new { states = new[] { "Off", "OnAlways" } }));
         }
 
         return Task.FromResult(Unsupported());
@@ -78,15 +106,40 @@ internal static class PortableFeatureSupport
 
         if (feature == "battery")
         {
-#if LINUX
-            var threshold = LinuxPowerSupplyReader.ReadChargeThreshold(PhysicalLinuxFileSystem.Instance);
-            if (threshold?.EndPercent is null)
+            var batteryState = GetBatteryState();
+            return batteryState is null
+                ? Task.FromResult(Unsupported())
+                : Task.FromResult(BridgeResult.Ok(new { state = batteryState }));
+        }
+
+        if (feature == "whiteKeyboard")
+        {
+            if (!WhiteKeyboardAvailable())
                 return Task.FromResult(Unsupported());
-            var state = threshold.EndPercent.Value <= 80 ? "Conservation" : "Normal";
-            return Task.FromResult(BridgeResult.Ok(new { state }));
-#else
-            return Task.FromResult(Unsupported());
-#endif
+            var level = GetWhiteKeyboardState();
+            return level is null
+                ? Task.FromResult(Unsupported())
+                : Task.FromResult(BridgeResult.Ok(new { state = level }));
+        }
+
+        if (feature == "fnLock")
+        {
+            if (!FnLockAvailable())
+                return Task.FromResult(Unsupported());
+            var fnLock = GetFnLockState();
+            return fnLock is null
+                ? Task.FromResult(Unsupported())
+                : Task.FromResult(BridgeResult.Ok(new { state = fnLock }));
+        }
+
+        if (feature == "alwaysOnUsb")
+        {
+            if (!UsbChargingAvailable())
+                return Task.FromResult(Unsupported());
+            var usb = GetUsbChargingState();
+            return usb is null
+                ? Task.FromResult(Unsupported())
+                : Task.FromResult(BridgeResult.Ok(new { state = usb }));
         }
 
         return Task.FromResult(Unsupported());
@@ -134,33 +187,16 @@ internal static class PortableFeatureSupport
         }
 
         if (feature == "battery")
-        {
-#if LINUX
-            if (!ChargeThresholdAvailable())
-                return Unsupported();
+            return SetBatteryState(state);
 
-            var percent = state.Equals("Conservation", StringComparison.OrdinalIgnoreCase) ? 80
-                : state.Equals("Normal", StringComparison.OrdinalIgnoreCase) ? 100
-                : (int?)null;
-            if (percent is null)
-            {
-                return BridgeResult.Error(
-                    BridgeErrorCodes.InvalidParams,
-                    "Linux battery charge threshold supports Conservation or Normal.");
-            }
+        if (feature == "whiteKeyboard")
+            return SetWhiteKeyboardState(state);
 
-            if (!LinuxPowerSupplyReader.TryWriteChargeEndThreshold(PhysicalLinuxFileSystem.Instance, percent.Value, out var error))
-            {
-                return BridgeResult.Error(
-                    BridgeErrorCodes.InternalError,
-                    error ?? "Failed to write charge_control_end_threshold.");
-            }
+        if (feature == "fnLock")
+            return SetFnLockState(state);
 
-            return BridgeResult.Ok(new { ok = true });
-#else
-            return Unsupported();
-#endif
-        }
+        if (feature == "alwaysOnUsb")
+            return SetUsbChargingState(state);
 
         return Unsupported();
     }
@@ -173,6 +209,210 @@ internal static class PortableFeatureSupport
         LinuxPowerSupplyReader.ReadChargeThreshold(PhysicalLinuxFileSystem.Instance) is not null;
 #else
         false;
+#endif
+
+#if LINUX
+    private static bool ConservationModeAvailable() =>
+        LinuxIdeapadControl.SupportsConservationMode || LinuxLegionControl.SupportsBatteryConservation;
+
+    private static bool WhiteKeyboardAvailable() => LinuxKeyboardBacklight.IsAvailable;
+
+    private static bool FnLockAvailable() => LinuxIdeapadControl.SupportsFnLock;
+
+    private static bool UsbChargingAvailable() => LinuxIdeapadControl.SupportsUsbCharging;
+
+    private static string[] WhiteKeyboardLevels()
+    {
+        var max = LinuxKeyboardBacklight.ReadMaxBrightness();
+        return max <= 1 ? ["Off", "High"] : ["Off", "Low", "High"];
+    }
+
+    private static string? GetBatteryState()
+    {
+        var threshold = LinuxPowerSupplyReader.ReadChargeThreshold(PhysicalLinuxFileSystem.Instance);
+        if (threshold?.EndPercent is not null)
+            return threshold.EndPercent.Value <= 80 ? "Conservation" : "Normal";
+
+        var conservation = LinuxIdeapadControl.ReadConservationMode() ??
+            LinuxLegionControl.ReadBatteryConservation();
+        return conservation switch
+        {
+            1 => "Conservation",
+            0 => "Normal",
+            _ => null
+        };
+    }
+
+    private static string? GetWhiteKeyboardState()
+    {
+        var brightness = LinuxKeyboardBacklight.ReadBrightness();
+        if (brightness is null)
+            return null;
+        if (brightness.Value <= 0)
+            return "Off";
+
+        var max = LinuxKeyboardBacklight.ReadMaxBrightness();
+        return max <= 1 || brightness.Value >= max ? "High" : "Low";
+    }
+
+    private static string? GetFnLockState() => LinuxIdeapadControl.ReadFnLock() switch
+    {
+        1 => "On",
+        0 => "Off",
+        _ => null
+    };
+
+    private static string? GetUsbChargingState() => LinuxIdeapadControl.ReadUsbCharging() switch
+    {
+        1 => "OnAlways",
+        0 => "Off",
+        _ => null
+    };
+
+    private static BridgeResult SetBatteryState(string state)
+    {
+        if (ChargeThresholdAvailable())
+        {
+            var percent = state.Equals("Conservation", StringComparison.OrdinalIgnoreCase) ? 80
+                : state.Equals("Normal", StringComparison.OrdinalIgnoreCase) ? 100
+                : (int?)null;
+            if (percent is null)
+            {
+                return BridgeResult.Error(
+                    BridgeErrorCodes.InvalidParams,
+                    "Linux battery charge threshold supports Conservation or Normal.");
+            }
+
+            return LinuxPowerSupplyReader.TryWriteChargeEndThreshold(
+                PhysicalLinuxFileSystem.Instance,
+                percent.Value,
+                out var thresholdError)
+                ? BridgeResult.Ok(new { ok = true })
+                : BridgeResult.Error(
+                    BridgeErrorCodes.InternalError,
+                    thresholdError ?? "Failed to write charge_control_end_threshold.");
+        }
+
+        if (ConservationModeAvailable())
+        {
+            string? conservationError = null;
+            if (!state.Equals("Conservation", StringComparison.OrdinalIgnoreCase) &&
+                !state.Equals("Normal", StringComparison.OrdinalIgnoreCase))
+            {
+                return BridgeResult.Error(
+                    BridgeErrorCodes.InvalidParams,
+                    "Linux battery conservation mode supports Conservation or Normal.");
+            }
+
+            var enableConservation = state.Equals("Conservation", StringComparison.OrdinalIgnoreCase);
+            var written = LinuxIdeapadControl.SupportsConservationMode
+                ? LinuxIdeapadControl.TryWriteConservationMode(enableConservation, out conservationError)
+                : LinuxLegionControl.TryWriteBatteryConservation(enableConservation, out conservationError);
+            return written
+                ? BridgeResult.Ok(new { ok = true })
+                : BridgeResult.Error(
+                    BridgeErrorCodes.InternalError,
+                    conservationError ?? "Failed to write the battery conservation mode.");
+        }
+
+        return Unsupported();
+    }
+
+    private static BridgeResult SetWhiteKeyboardState(string state)
+    {
+        if (!WhiteKeyboardAvailable())
+            return Unsupported();
+
+        var max = LinuxKeyboardBacklight.ReadMaxBrightness();
+        var brightness = state.ToLowerInvariant() switch
+        {
+            "off" => 0,
+            "low" => max <= 1 ? max : 1,
+            "high" => max,
+            "on" => max,
+            _ => (int?)null
+        };
+        if (brightness is null)
+        {
+            return BridgeResult.Error(
+                BridgeErrorCodes.InvalidParams,
+                "Linux keyboard backlight supports Off, Low or High.");
+        }
+
+        return LinuxKeyboardBacklight.TryWriteBrightness(brightness.Value, out var error)
+            ? BridgeResult.Ok(new { ok = true })
+            : BridgeResult.Error(BridgeErrorCodes.InternalError, error ?? "Failed to write kbd_backlight.");
+    }
+
+    private static BridgeResult SetFnLockState(string state)
+    {
+        if (!FnLockAvailable())
+            return Unsupported();
+
+        var on = state.ToLowerInvariant() switch
+        {
+            "on" => true,
+            "off" => false,
+            _ => (bool?)null
+        };
+        if (on is null)
+        {
+            return BridgeResult.Error(
+                BridgeErrorCodes.InvalidParams,
+                "Linux Fn lock supports On or Off.");
+        }
+
+        return LinuxIdeapadControl.TryWriteFnLock(on.Value, out var error)
+            ? BridgeResult.Ok(new { ok = true })
+            : BridgeResult.Error(BridgeErrorCodes.InternalError, error ?? "Failed to write fn_lock.");
+    }
+
+    private static BridgeResult SetUsbChargingState(string state)
+    {
+        if (!UsbChargingAvailable())
+            return Unsupported();
+
+        var on = state.ToLowerInvariant() switch
+        {
+            "off" => false,
+            "onalways" or "onwhensleeping" or "on" => true,
+            _ => (bool?)null
+        };
+        if (on is null)
+        {
+            return BridgeResult.Error(
+                BridgeErrorCodes.InvalidParams,
+                "Linux USB charging supports Off or OnAlways.");
+        }
+
+        return LinuxIdeapadControl.TryWriteUsbCharging(on.Value, out var error)
+            ? BridgeResult.Ok(new { ok = true })
+            : BridgeResult.Error(BridgeErrorCodes.InternalError, error ?? "Failed to write usb_charging.");
+    }
+#else
+    private static bool ConservationModeAvailable() => false;
+
+    private static bool WhiteKeyboardAvailable() => false;
+
+    private static bool FnLockAvailable() => false;
+
+    private static bool UsbChargingAvailable() => false;
+
+    private static string? GetBatteryState() => null;
+
+    private static string? GetWhiteKeyboardState() => null;
+
+    private static string? GetFnLockState() => null;
+
+    private static string? GetUsbChargingState() => null;
+
+    private static BridgeResult SetBatteryState(string state) => Unsupported();
+
+    private static BridgeResult SetWhiteKeyboardState(string state) => Unsupported();
+
+    private static BridgeResult SetFnLockState(string state) => Unsupported();
+
+    private static BridgeResult SetUsbChargingState(string state) => Unsupported();
 #endif
 
     internal static string MapPowerProfileToState(string profile)

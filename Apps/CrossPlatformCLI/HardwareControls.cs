@@ -33,6 +33,7 @@ internal sealed class HardwareControlSurfaceReader(
     CpuGovernorStatus cpuGovernor,
     BatteryChargeLimitStatus batteryChargeLimit,
     DisplayBrightnessStatus displayBrightness,
+    FanModeStatus fanMode,
     DeviceSupportStatus deviceSupport)
 {
     public HardwareControlSurface Read()
@@ -44,6 +45,7 @@ internal sealed class HardwareControlSurfaceReader(
             BuildCpuGovernorControl(cpuGovernor),
             BuildBatteryChargeLimitControl(batteryChargeLimit),
             BuildDisplayBrightnessControl(displayBrightness),
+            BuildFanModeControl(fanMode),
             BuildVendorHardwareControls(deviceSupport, isWindows)
         };
 
@@ -119,6 +121,23 @@ internal sealed class HardwareControlSurfaceReader(
                 : $"Set through Linux backlight device {device.Id}.");
     }
 
+    private static HardwareControlDescriptor BuildFanModeControl(FanModeStatus fanMode) =>
+        new(
+            "fan-mode",
+            "Fan mode",
+            "vendor-specific",
+            fanMode.CanSet,
+            fanMode.CanSet,
+            fanMode.ActiveMode,
+            fanMode.CanSet
+                ? new[] { "auto", "max", "full" }
+                    .Select(mode => new HardwareControlOption(mode, mode, mode == fanMode.ActiveMode))
+                    .ToArray()
+                : [],
+            fanMode.CanSet
+                ? "Set through the legion_laptop fan_maxspeed / fan_fullspeed switches."
+                : FirstPresent(fanMode.Notes));
+
     private static HardwareControlDescriptor BuildVendorHardwareControls(DeviceSupportStatus deviceSupport, bool isWindows) =>
         new(
             "vendor-hardware-controls",
@@ -153,13 +172,16 @@ internal sealed class HardwareControlSurfaceWriter(
         if (normalizedControlId.Equals("display-brightness", StringComparison.OrdinalIgnoreCase))
             return new DisplayBrightnessWriter(fileSystem, commandRunner, ResolvePlatform()).SetBrightnessPercent(value);
 
+        if (normalizedControlId.Equals("fan-mode", StringComparison.OrdinalIgnoreCase))
+            return new FanModeWriter(fileSystem, commandRunner, ResolvePlatform()).SetMode(value);
+
         if (!normalizedControlId.Equals("power-profile", StringComparison.OrdinalIgnoreCase))
         {
             return new HardwareControlSetResult(
                 false,
                 controlId,
                 value,
-                "Only standard power-profile, cpu-governor, battery-charge-limit, and display-brightness controls are writable in the cross-platform CLI.");
+                "Only power-profile, cpu-governor, battery-charge-limit, display-brightness, and fan-mode controls are writable in the cross-platform CLI.");
         }
 
         var result = ResolvePlatform() switch

@@ -5,17 +5,36 @@ namespace UniversalDeviceToolkit.Platform.Linux.Hardware;
 
 /// <summary>
 /// Linux implementation of <see cref="IPowerProfileProvider"/>.
-/// Uses powerprofilesctl (power-profiles-daemon) or tuned-adm when present.
+/// Uses powerprofilesctl (power-profiles-daemon) or tuned-adm when present and
+/// actually usable; otherwise falls back to the ACPI platform_profile sysfs
+/// interface, which needs no userspace daemon.
 /// </summary>
 public sealed class LinuxPowerProfileProvider : IPowerProfileProvider
 {
-    private enum Backend { None, PowerProfilesCtl, TunedAdm }
+    private enum Backend { None, PowerProfilesCtl, TunedAdm, PlatformProfile }
 
-    private static Backend DetectBackend()
+    // Probing shells out, so the result is cached for the process lifetime.
+    private static readonly Lazy<Backend> Detected = new(DetectBackendCore, isThreadSafe: true);
+
+    private static Backend DetectBackend() => Detected.Value;
+
+    private static Backend DetectBackendCore()
     {
-        if (File.Exists("/usr/bin/powerprofilesctl")) return Backend.PowerProfilesCtl;
-        if (File.Exists("/usr/sbin/tuned-adm")) return Backend.TunedAdm;
-        return Backend.None;
+        // A shipped CLI binary is not proof the daemon works (missing python
+        // bindings, stopped service), so probe it once before trusting it.
+        if (File.Exists("/usr/bin/powerprofilesctl") &&
+            RunCli("/usr/bin/powerprofilesctl", "get") is not null)
+        {
+            return Backend.PowerProfilesCtl;
+        }
+
+        if (File.Exists("/usr/sbin/tuned-adm") &&
+            RunCli("/usr/sbin/tuned-adm", "active") is not null)
+        {
+            return Backend.TunedAdm;
+        }
+
+        return LinuxPlatformProfile.IsAvailable ? Backend.PlatformProfile : Backend.None;
     }
 
     /// <inheritdoc />
@@ -28,6 +47,7 @@ public sealed class LinuxPowerProfileProvider : IPowerProfileProvider
         {
             Backend.PowerProfilesCtl => ParseListedProfiles(RunCli("/usr/bin/powerprofilesctl", "list")),
             Backend.TunedAdm => ParseTunedAdmList(),
+            Backend.PlatformProfile => LinuxPlatformProfile.ReadChoices(),
             _ => Array.Empty<string>()
         };
     }
@@ -41,6 +61,7 @@ public sealed class LinuxPowerProfileProvider : IPowerProfileProvider
                 RunCli("/usr/bin/powerprofilesctl", "get")?.Trim(),
             Backend.TunedAdm =>
                 ParseTunedAdmActive(RunCli("/usr/sbin/tuned-adm", "active")),
+            Backend.PlatformProfile => LinuxPlatformProfile.ReadActive(),
             _ => null
         };
     }
@@ -55,6 +76,14 @@ public sealed class LinuxPowerProfileProvider : IPowerProfileProvider
                 break;
             case Backend.TunedAdm:
                 await RunCliAsync("/usr/sbin/tuned-adm", "profile", profileName).ConfigureAwait(false);
+                break;
+            case Backend.PlatformProfile:
+                if (!LinuxPlatformProfile.TryWriteProfile(profileName, out var error))
+                {
+                    throw new InvalidOperationException(
+                        error ?? $"Failed to write the '{profileName}' ACPI platform profile.");
+                }
+
                 break;
             default:
                 throw new NotSupportedException("No supported power profile backend is available.");
@@ -141,8 +170,10 @@ public sealed class LinuxPowerProfileProvider : IPowerProfileProvider
             process.WaitForExit(5000);
             return string.IsNullOrWhiteSpace(output) ? null : output;
         }
-        catch
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or InvalidOperationException)
         {
+            // A missing/broken helper CLI is expected; callers fall back to the
+            // next backend instead of surfacing a probe failure to the UI.
             return null;
         }
     }

@@ -54,6 +54,7 @@ static int PrintStatus()
     Console.WriteLine($"{T("Label_CpuGovernor", "CPU governor")}: {FormatCpuGovernorSummary(status.CpuGovernor)}");
     Console.WriteLine($"{T("Label_BatteryChargeLimit", "Battery charge limit")}: {FormatBatteryChargeLimitSummary(status.BatteryChargeLimit)}");
     Console.WriteLine($"{T("Label_DisplayBrightness", "Display brightness")}: {FormatDisplayBrightnessSummary(status.DisplayBrightness)}");
+    Console.WriteLine($"{T("Label_FanMode", "Fan mode")}: {status.FanMode.ActiveMode}");
     Console.WriteLine($"{T("Label_Controls", "Controls")}: {FormatControlSummary(status.Controls)}");
     Console.WriteLine($"{T("Label_DevicePack", "Device pack")}: {status.DeviceSupport.DisplayName} ({status.DeviceSupport.DevicePackId})");
     Console.WriteLine($"{T("Label_SupportLevel", "Support level")}: {LocalizeSupportLevel(status.SupportLevel)}");
@@ -489,6 +490,7 @@ internal sealed record CrossPlatformStatus(
     CpuGovernorStatus CpuGovernor,
     BatteryChargeLimitStatus BatteryChargeLimit,
     DisplayBrightnessStatus DisplayBrightness,
+    FanModeStatus FanMode,
     HardwareControlSurface Controls,
     DeviceSupportStatus DeviceSupport,
     DoctorReport Doctor,
@@ -526,10 +528,12 @@ internal sealed record CrossPlatformStatus(
             new PhysicalFileSystem()).Read();
         var displayBrightness = new DisplayBrightnessReader(
             new PhysicalFileSystem()).Read();
+        var fanMode = new FanModeReader(
+            new PhysicalFileSystem()).Read();
         var deviceSupport = deviceSnapshot is null
             ? new CrossPlatformDeviceSupportEvaluator().Evaluate(hardware, isWindows)
             : DeviceSupportStatus.From(deviceSnapshot.Support);
-        var controls = new HardwareControlSurfaceReader(powerProfile, cpuGovernor, batteryChargeLimit, displayBrightness, deviceSupport).Read();
+        var controls = new HardwareControlSurfaceReader(powerProfile, cpuGovernor, batteryChargeLimit, displayBrightness, fanMode, deviceSupport).Read();
         var status = new CrossPlatformStatus(
             "Universal Device Toolkit",
             GetVersion(),
@@ -544,6 +548,7 @@ internal sealed record CrossPlatformStatus(
             cpuGovernor,
             batteryChargeLimit,
             displayBrightness,
+            fanMode,
             controls,
             deviceSupport,
             DoctorReport.CreatePlaceholder(),
