@@ -65,6 +65,13 @@ if (process.platform === 'win32') {
 // Windows 11 taskbar window preview alongside the main app.
 app.setName('Universal Device Toolkit')
 configureUserDataDirectory()
+// Linux: a Wayland client cannot place its own windows, so anchored surfaces
+// (the tray flyout, the OSD) land wherever the compositor decides — typically
+// the middle of the screen. XWayland keeps setPosition authoritative, which is
+// what the tray anchoring and the bounds clamping below rely on.
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('ozone-platform', 'x11')
+}
 // Disable the noisy Chromium DevTools shortcut defaults; the app never opens DevTools
 // in production, and an unsuppressed F12 would spawn a hidden 'Electron' frame that the
 // taskbar window preview surfaces as a third entry next to the main window.
