@@ -25,9 +25,18 @@ public sealed class LinuxPlatformServices : IPlatformServices
         HasDrmGpu();
 
     /// <inheritdoc />
+    /// <remarks>
+    /// hwmon attributes live directly inside each <c>hwmonN</c> device
+    /// directory, so a single level is enough. A recursive walk is wrong here:
+    /// every <c>/sys/class/hwmon/hwmonN</c> entry is a symlink into
+    /// <c>/sys/devices</c>, and following it re-enters the same device tree
+    /// forever (observed as a 100&#160;% CPU spin on Legion machines once the
+    /// legion_laptop module added its hwmon device).
+    /// </remarks>
     public bool SupportsFanControl =>
         _probe.DirectoryExists("/sys/class/hwmon") &&
-        _probe.EnumerateFiles("/sys/class/hwmon", "pwm*", recursive: true).Count > 0;
+        _probe.EnumerateDirectories("/sys/class/hwmon")
+            .Any(directory => _probe.EnumerateFiles(directory, "pwm*").Count > 0);
 
     /// <inheritdoc />
     public bool SupportsKeyboardBacklight =>

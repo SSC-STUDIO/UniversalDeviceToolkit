@@ -103,6 +103,7 @@ public sealed class DoctorReportTests
             cpuGovernor,
             batteryChargeLimit,
             displayBrightness,
+            FanModeStatus.Unknown("test"),
             controls,
             deviceSupport,
             DoctorReport.CreatePlaceholder(),

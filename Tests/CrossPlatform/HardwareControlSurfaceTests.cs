@@ -45,7 +45,7 @@ public sealed class HardwareControlSurfaceTests
             ["vendor-hardware-controls"],
             "test");
 
-        var surface = new HardwareControlSurfaceReader(powerProfile, cpuGovernor, batteryChargeLimit, brightness, deviceSupport).Read();
+        var surface = new HardwareControlSurfaceReader(powerProfile, cpuGovernor, batteryChargeLimit, brightness, FanModeStatus.Unknown("test"), deviceSupport).Read();
 
         surface.Controls.Should().ContainEquivalentOf(new HardwareControlDescriptor(
             "power-profile",
@@ -149,7 +149,7 @@ public sealed class HardwareControlSurfaceTests
         var result = new HardwareControlSurfaceWriter(new FakeFileSystem(new Dictionary<string, string>()), runner).Set("vendor-hardware-controls", "performance");
 
         result.Succeeded.Should().BeFalse();
-        result.Detail.Should().Contain("Only standard power-profile, cpu-governor, battery-charge-limit, and display-brightness controls");
+        result.Detail.Should().Contain("Only power-profile, cpu-governor, battery-charge-limit, display-brightness, and fan-mode controls");
         runner.Commands.Should().BeEmpty();
     }
 

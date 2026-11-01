@@ -23,6 +23,7 @@ public sealed class PlatformCapabilityTests
             new HashSet<string>
             {
                 "/sys/class/hwmon",
+                "/sys/class/hwmon/hwmon0",
                 "/sys/class/leds",
                 "/sys/class/leds/thinkpad::kbd_backlight",
                 "/sys/class/power_supply",

@@ -12,7 +12,17 @@ public sealed class LinuxDeviceAdapterTests
     [Fact]
     public async Task ReadSnapshot_ShouldProjectDetectedCapabilitiesAsReadOnly()
     {
-        var snapshot = await new LinuxDeviceAdapter(new FakePlatformServices()).ReadSnapshotAsync();
+        // Inject a generic (non-Lenovo) DMI identity so the pack resolution is
+        // deterministic; reading the host machine's real sysfs would make this
+        // assertion depend on the developer's laptop.
+        var fs = new MemoryLinuxFileSystem(new Dictionary<string, string>
+        {
+            ["/sys/class/dmi/id/sys_vendor"] = "Generic Vendor\n",
+            ["/sys/class/dmi/id/product_name"] = "Generic Machine\n",
+            ["/sys/class/dmi/id/bios_version"] = "1.0\n",
+        });
+
+        var snapshot = await new LinuxDeviceAdapter(new FakePlatformServices(), fileSystem: fs).ReadSnapshotAsync();
 
         Assert.Equal("linux", snapshot.Identity.Platform);
         Assert.Equal(RuntimeInformation.OSArchitecture.ToString(), snapshot.Identity.Architecture);
