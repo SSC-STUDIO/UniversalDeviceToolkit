@@ -47,7 +47,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.11",
-    "react-router-dom": "^7.18.2",
+    "react-router-dom": "^7.18.7",
     "zustand": "^5.0.14",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.2.0",
