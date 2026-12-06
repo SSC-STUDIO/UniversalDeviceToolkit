@@ -7,7 +7,7 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "Asia/Shanghai"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 3
     ignore:
       - dependency-name: "ManagedNativeWifi"
       - dependency-name: "Microsoft.Windows.CsWin32"
@@ -37,3 +37,4 @@ updates:
       day: "monday"
       time: "04:30"
       timezone: "Asia/Shanghai"
+    open-pull-requests-limit: 3

@@ -2,8 +2,10 @@ name: Star Growth Tracker
 
 on:
   schedule:
-    # Mondays 06:00 UTC (Asia/Shanghai Monday 14:00)
-    - cron: "0 6 * * 1"
+    # First day of each month 06:00 UTC (Asia/Shanghai 14:00). Weekly digests
+    # replaced maintainer action with automation; monthly keeps the history
+    # visible without turning the issue into a feed.
+    - cron: "0 6 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +19,7 @@ jobs:
   digest:
     runs-on: ubuntu-latest
     steps:
-      - name: Post weekly star digest
+      - name: Post monthly star digest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
@@ -35,8 +37,8 @@ jobs:
 
           remaining=$(( goal - stars ))
           if [ "$remaining" -gt 0 ]; then
-            phase="Chinese outreach (0-100)"
-            next="Publish the prepared Bilibili and V2EX maintainer posts when access is available; respond to actual HelloGitHub #3383 review feedback. Record published URLs in Docs/Promotion/SUBMISSIONS.md; copy is in Docs/Promotion/PROMOTION_CN.md."
+            phase="Distribution and one launch (0-100)"
+            next="Keep the pinned Roadmap issue current; land the winget/AlternativeTo listings and an official experimental Linux package; then run one high-quality community launch (r/LenovoLegion, V2EX, one Bilibili video) rather than repeating weekly posts. Plan: Docs/Promotion/STAR_GROWTH_ANALYSIS.md."
           else
             remaining=0
             phase="100-star goal reached"
@@ -81,7 +83,7 @@ jobs:
             echo "- **Current phase:** $phase"
             echo "- **Next priority action:** $next"
             echo ""
-            echo "_Auto-posted by the star-growth workflow (Actions tab) every Monday. Edit or disable it there._"
+            echo "_Auto-posted by the star-growth workflow (Actions tab) on the first of each month. Edit or disable it there._"
             echo "<!-- udt-stars=$stars -->"
           } > "$digest_path"
 
