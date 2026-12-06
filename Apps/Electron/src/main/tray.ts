@@ -188,14 +188,19 @@ async function readCapabilities(): Promise<NavigationCapabilities> {
 async function readPowerModeState(): Promise<{ current: string; states: string[] } | null> {
   if (!invokeHost) return null
   try {
-    const isSupported = (await invokeHost('features.isSupported', { feature: 'powerMode' })) as { value?: boolean } | null
-    if (isSupported?.value !== true) return null
+    // The Host registers the singular `feature.*` surface for every backend
+    // (Windows features and the portable Linux feature providers); the old
+    // `features.*` names never existed, so the tray section was always empty.
+    const isSupported = (await invokeHost('feature.getSupported', {
+      feature: 'powerMode'
+    })) as { supported?: boolean } | null
+    if (isSupported?.supported !== true) return null
     const [stateRes, allRes] = await Promise.all([
-      invokeHost('features.get', { feature: 'powerMode' }) as Promise<{ value?: string } | null>,
-      invokeHost('features.getAllStates', { feature: 'powerMode' }) as Promise<{ value?: string[] } | null>
+      invokeHost('feature.getState', { feature: 'powerMode' }) as Promise<{ state?: string } | null>,
+      invokeHost('feature.getStates', { feature: 'powerMode' }) as Promise<{ states?: string[] } | null>
     ])
-    const current = stateRes?.value ?? ''
-    const states = allRes?.value ?? []
+    const current = stateRes?.state ?? ''
+    const states = allRes?.states ?? []
     if (states.length === 0) return null
     return { current, states }
   } catch {
@@ -343,7 +348,10 @@ function handlePopupCommand(cmd: string): void {
   }
   if (cmd.startsWith('powerMode:')) {
     const targetMode = cmd.slice(10)
-    void invokeHost?.('features.set', { feature: 'powerMode', value: targetMode }).then(() => {
+    void invokeHost?.('feature.setState', { feature: 'powerMode', state: targetMode }).then(() => {
+      // Linux draws the StatusNotifierItem menu itself, so rebuild it to move
+      // the radio check mark to the new mode.
+      if (process.platform === 'linux') void refreshNativeTrayMenu()
       if (lastTrayBounds && isTrayPopupVisible()) {
         void openFlyout(lastTrayBounds)
       }
