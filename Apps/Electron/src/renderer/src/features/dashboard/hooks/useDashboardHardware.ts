@@ -4,6 +4,7 @@ import {
   type DashboardHardwareState
 } from '../api/dashboardHardware'
 import { subscribeUiVisibility } from '../../../shared/format/uiVisibility'
+import { supportsDashboardHardware } from '../../../shared/platform/rpc-support'
 
 export interface DashboardHardwareResult {
   state: DashboardHardwareState | null
@@ -25,7 +26,13 @@ export function useDashboardHardware(): DashboardHardwareResult {
     }
   }, [])
 
+  const platform = window.bridge?.platform
+  const supported = supportsDashboardHardware(platform)
+
   useEffect(() => {
+    // Linux/macOS portable Hosts do not implement dashboardHardware.*; polling
+    // it there rejects every request and fills the main-process log with -32099.
+    if (!supported) return
     let cancelled = false
     let monitoring = false
     const setMonitoring = (enabled: boolean): void => {
@@ -55,7 +62,7 @@ export function useDashboardHardware(): DashboardHardwareResult {
       unsubscribeVisibility()
       stop()
     }
-  }, [refresh])
+  }, [refresh, supported])
 
   return { state, error, refresh }
 }

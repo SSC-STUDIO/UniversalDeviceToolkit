@@ -4,6 +4,7 @@ import { systemApi } from '../bridge/system'
 import { applyUiScale, useThemeStore } from './themeStore'
 import type { ThemeMode } from './themeStore'
 import { computeAutoUiScale, layoutWidthChanged, readLayoutWidth, UI_SCALE_AUTO } from './uiScale'
+import { supportsSystemAccentColor } from '../platform/rpc-support'
 import {
   applyAccentSurfacePalette,
   clearAccentSurfacePalette,
@@ -209,16 +210,22 @@ export function useTheme(): ThemeController {
     }
 
     apply()
-    systemApi
-      .getAccentColor()
-      .then((color) => {
-        if (disposed) return
-        systemAccentHex = rgbToHex({ R: color.r, G: color.g, B: color.b })
-        load()
-      })
-      .catch(() => {
-        load()
-      })
+    // Windows-only RPC: the portable Linux/macOS Host answers -32099, which
+    // would leave the accent at the fallback after a rejected request.
+    if (supportsSystemAccentColor(window.bridge?.platform)) {
+      systemApi
+        .getAccentColor()
+        .then((color) => {
+          if (disposed) return
+          systemAccentHex = rgbToHex({ R: color.r, G: color.g, B: color.b })
+          load()
+        })
+        .catch(() => {
+          load()
+        })
+    } else {
+      load()
+    }
 
     const offChanged = settingsApi.onChanged((data) => {
       if (data.scope !== 'application') return

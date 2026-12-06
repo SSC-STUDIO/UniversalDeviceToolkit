@@ -5,6 +5,9 @@ import { settingsApi } from '../../../shared/settings/settings'
 import { useSettingsStore } from '../../../shared/settings/settingsStore'
 import { SettingsCard } from './SettingsCard'
 
+/** The HWiNFO shared-memory bridge is a Windows-only integration. */
+const IS_WINDOWS = (window.bridge?.platform ?? 'win32') === 'win32'
+
 export function IntegrationsSection(): React.JSX.Element {
   const { t } = useTranslation()
   const { scopes, refresh, setScope } = useSettingsStore()
@@ -34,18 +37,20 @@ export function IntegrationsSection(): React.JSX.Element {
 
   return (
     <div className="udt-settings-section udt-settings-section--integrations">
-      <SettingsCard
-        title={t('settings.integrations.hwinfo')}
-        description={t('settings.integrations.hwinfoDesc')}
-        action={
-          <Switch
-            className="udt-settings-switch"
-            checked={hwinfoEnabled}
-            disabled={!editorsEnabled}
-            onChange={(checked) => void persistIntegrations({ HWiNFO: checked })}
-          />
-        }
-      />
+      {IS_WINDOWS && (
+        <SettingsCard
+          title={t('settings.integrations.hwinfo')}
+          description={t('settings.integrations.hwinfoDesc')}
+          action={
+            <Switch
+              className="udt-settings-switch"
+              checked={hwinfoEnabled}
+              disabled={!editorsEnabled}
+              onChange={(checked) => void persistIntegrations({ HWiNFO: checked })}
+            />
+          }
+        />
+      )}
       <SettingsCard
         title={t('settings.integrations.cli')}
         description={t('settings.integrations.cliDesc')}

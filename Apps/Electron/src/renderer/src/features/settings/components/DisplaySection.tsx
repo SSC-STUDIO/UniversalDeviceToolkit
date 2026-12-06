@@ -16,6 +16,9 @@ import {
   sanitizeNotificationPosition
 } from '../../../shared/notifications/notificationSettingsOptions'
 
+/** Boot logo and refresh-rate exclusions are Windows-only Host features. */
+const IS_WINDOWS = (window.bridge?.platform ?? 'win32') === 'win32'
+
 export function DisplaySection(): React.JSX.Element {
   const { t } = useTranslation()
   const { scopes, refresh, setScope } = useSettingsStore()
@@ -29,6 +32,7 @@ export function DisplaySection(): React.JSX.Element {
   }, [refresh])
 
   useEffect(() => {
+    if (!IS_WINDOWS) return
     let cancelled = false
     bootLogoApi
       .getStatus()
@@ -109,32 +113,34 @@ export function DisplaySection(): React.JSX.Element {
         disabled={!editorsEnabled}
         persist={(patch) => void persistApplication(patch)}
       />
-      {bootLogoSupported && (
+      {IS_WINDOWS && bootLogoSupported && (
         <SettingsCard
           title={t('settings.display.bootLogo')}
           description={t('settings.display.bootLogoDesc')}
           onClick={() => setBootLogoOpen(true)}
         />
       )}
-      <SettingsCard
-        title={t('settings.display.excludedRefreshRates')}
-        description={t('settings.display.excludedRefreshRatesDesc')}
-        onClick={() => setExcludeRefreshRatesOpen(true)}
-      >
-        {excludedRefreshRates.length === 0 ? (
-          <div className="udt-settings-card__empty">
-            {t('settings.display.excludedRefreshRatesEmpty')}
-          </div>
-        ) : (
-          <div className="udt-settings-tag-list">
-            {excludedRefreshRates.map((rate) => (
-              <span key={rate.Frequency} className="udt-settings-tag-list__tag">
-                {rate.Frequency} Hz
-              </span>
-            ))}
-          </div>
-        )}
-      </SettingsCard>
+      {IS_WINDOWS && (
+        <SettingsCard
+          title={t('settings.display.excludedRefreshRates')}
+          description={t('settings.display.excludedRefreshRatesDesc')}
+          onClick={() => setExcludeRefreshRatesOpen(true)}
+        >
+          {excludedRefreshRates.length === 0 ? (
+            <div className="udt-settings-card__empty">
+              {t('settings.display.excludedRefreshRatesEmpty')}
+            </div>
+          ) : (
+            <div className="udt-settings-tag-list">
+              {excludedRefreshRates.map((rate) => (
+                <span key={rate.Frequency} className="udt-settings-tag-list__tag">
+                  {rate.Frequency} Hz
+                </span>
+              ))}
+            </div>
+          )}
+        </SettingsCard>
+      )}
 
       <NotificationsModal open={notificationsOpen} onClose={() => setNotificationsOpen(false)} />
       <ExcludeRefreshRatesModal

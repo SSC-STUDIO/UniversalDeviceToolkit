@@ -308,6 +308,9 @@ export default function AppearanceSection(): React.JSX.Element {
   }, [refresh])
 
   useEffect(() => {
+    // system.accentColor.get reads the Windows DWM accent; the portable Host
+    // rejects it, so keep the default accent and skip the failed round trip.
+    if ((window.bridge?.platform ?? 'win32') !== 'win32') return
     let cancelled = false
     systemApi
       .getAccentColor()

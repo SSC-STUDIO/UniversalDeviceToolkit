@@ -11,6 +11,8 @@ import { isHostUnavailableError, sanitizeBridgeError } from '../../shared/bridge
 import { featuresApi, type FeatureKey } from '../dashboard/api/features'
 import { useLoadingStore } from '../../shared/state/loadingStore'
 import { useSettingsStore } from '../../shared/settings/settingsStore'
+import { useHostCapabilitiesStore } from '../../shared/state/hostCapabilitiesStore'
+import { supportsUpdateChecks } from '../../shared/platform/rpc-support'
 import CachedView from '../../shared/ui/CachedView'
 import AppearanceSection from './components/AppearanceSection'
 import ApplicationSection from './components/ApplicationSection'
@@ -47,18 +49,31 @@ const GROUPS: readonly SettingsGroupDefinition[] = [
   { key: 'maintenance', labelKey: 'settings.nav.maintenance', icon: <Broom24Regular />, skeleton: 'update' }
 ]
 
-function renderGroup(group: SettingsGroupKey, supportsLenovoHardware: boolean, t: TFunction): React.JSX.Element {
+function renderGroup(
+  group: SettingsGroupKey,
+  supportsLenovoHardware: boolean,
+  supportsUpdates: boolean,
+  t: TFunction
+): React.JSX.Element {
   switch (group) {
     case 'appearance':
       return <AppearanceSection />
     case 'application':
       return <><ApplicationSection /><OsdSection /></>
     case 'device':
-      return supportsLenovoHardware
+      if (!supportsLenovoHardware) {
+        return <div className="udt-settings-group-empty">{t('settings.notSupportedOnPlatform')}</div>
+      }
+      // The portable Linux/macOS Host has no Windows power plans, smart-key
+      // listener or EC settings; the device group keeps the shared display,
+      // notification and navigation preferences only.
+      return (window.bridge?.platform ?? 'win32') === 'win32'
         ? <><DisplaySection /><PowerSection /><SmartKeysSection /></>
-        : <div className="udt-settings-group-empty">{t('settings.notSupportedOnPlatform')}</div>
+        : <DisplaySection />
     case 'maintenance':
-      return <><UpdateSection /><IntegrationsSection /></>
+      // The portable Linux/macOS Host has no update channel or release assets,
+      // so the Windows update settings would only surface dead controls.
+      return <>{supportsUpdates && <UpdateSection />}<IntegrationsSection /></>
   }
 }
 
@@ -70,6 +85,11 @@ export default function SettingsPage(): React.JSX.Element {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [scopesReady, setScopesReady] = useState(false)
   const [reloadToken, setReloadToken] = useState(0)
+  const hostCapabilities = useHostCapabilitiesStore((state) => state.capabilities)
+  const supportsUpdates = supportsUpdateChecks(
+    window.bridge?.platform,
+    hostCapabilities?.capabilities
+  )
   const contentRef = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -187,7 +207,7 @@ export default function SettingsPage(): React.JSX.Element {
           ) : (
             visibleGroups.map((group) => (
               <CachedView key={group.key} active={activeGroup.key === group.key}>
-                {renderGroup(group.key, supportsLenovoHardware, t)}
+                {renderGroup(group.key, supportsLenovoHardware, supportsUpdates, t)}
               </CachedView>
             ))
           )}

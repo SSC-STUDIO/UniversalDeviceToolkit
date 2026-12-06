@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Spin, Switch, message } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { featuresApi } from '../../dashboard/api/features'
-import { keyboardApi } from '../../keyboard/api/keyboard'
 import { settingsApi } from '../../../shared/settings/settings'
 import { isInstallerOptionalFeatureEnabled } from '../../../../../shared/installer-selection'
+import { useHostCapabilitiesStore } from '../../../shared/state/hostCapabilitiesStore'
 import { useSettingsStore } from '../../../shared/settings/settingsStore'
 import { SettingsCard } from './SettingsCard'
 import { SettingsLoadError } from './SettingsLoadError'
@@ -30,14 +30,14 @@ export default function NavigationItemsSetting(): React.JSX.Element {
   const [visibility, setVisibility] = useState<Record<string, boolean>>({})
   const [keyboardSupported, setKeyboardSupported] = useState(false)
   const [itemsReady, setItemsReady] = useState(false)
+  const capabilities = useHostCapabilitiesStore((state) => state.capabilities)
 
   useEffect(() => {
     let cancelled = false
     void (async () => {
       try {
-        const [settingsResult, keyboardMode, infos] = await Promise.all([
+        const [settingsResult, infos] = await Promise.all([
           settingsApi.get('application'),
-          keyboardApi.detect().catch(() => null),
           featuresApi.list().catch(() => [])
         ])
         if (cancelled) return
@@ -45,7 +45,9 @@ export default function NavigationItemsSetting(): React.JSX.Element {
         const store = (settingsResult.value ?? {}) as Record<string, unknown>
         const stored =
           (store.NavigationItemsVisibility as Record<string, boolean> | undefined) ?? {}
-        const supported = keyboardMode?.mode != null && keyboardMode.mode !== 'none'
+        // keyboard.detect is a Windows-only Host RPC; the capability map already
+        // tells whether the keyboard page exists on this platform.
+        const supported = capabilities?.capabilities.keyboard === true
         const whiteKeyboardSupported = infos.some(
           (info) =>
             info.supported &&
@@ -69,7 +71,7 @@ export default function NavigationItemsSetting(): React.JSX.Element {
     return () => {
       cancelled = true
     }
-  }, [reloadToken])
+  }, [reloadToken, capabilities])
 
   const installerFeatures = window.bridge?.installerSelection?.features
   const installerOmitted = NAVIGATION_ITEMS.some(

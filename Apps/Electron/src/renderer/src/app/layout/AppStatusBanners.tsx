@@ -7,7 +7,12 @@ import { updateApi } from '../../shared/bridge/update'
 import { subscribeUiVisibility } from '../../shared/format/uiVisibility'
 import { sanitizeNotificationPosition } from '../../shared/notifications/notificationSettingsOptions'
 import { useSettingsStore } from '../../shared/settings/settingsStore'
+import { useHostCapabilitiesStore } from '../../shared/state/hostCapabilitiesStore'
 import { useStatusBannerStore } from '../../shared/state/statusBannerStore'
+import {
+  supportsSoftwareDisablerPolling,
+  supportsUpdateChecks
+} from '../../shared/platform/rpc-support'
 import AppStatusBanner from '../../shared/ui/AppStatusBanner'
 
 const BANNER_UPDATE = 'updateAvailable'
@@ -46,6 +51,12 @@ export default function AppStatusBanners(): React.JSX.Element {
   const remove = useStatusBannerStore((s) => s.remove)
   const softwareStatuses = useSoftwareStore((s) => s.statuses)
   const softwareStart = useSoftwareStore((s) => s.start)
+  const hostCapabilities = useHostCapabilitiesStore((s) => s.capabilities)
+  // The portable Linux/macOS Host has no RPC for the Windows update channel or
+  // the disabler process checks; polling them there only produces -32099 errors.
+  const platform = window.bridge?.platform
+  const checkForUpdates = supportsUpdateChecks(platform, hostCapabilities?.capabilities)
+  const pollSoftwareDisablers = supportsSoftwareDisablerPolling(platform)
   const applicationScope = useSettingsStore((s) => s.scopes.application)
   const storedPosition =
     typeof applicationScope === 'object' && applicationScope !== null
@@ -79,6 +90,7 @@ export default function AppStatusBanners(): React.JSX.Element {
   }, [banners.length])
 
   useEffect(() => {
+    if (!checkForUpdates) return
     let cancelled = false
     void updateApi
       .check(false)
@@ -105,11 +117,12 @@ export default function AppStatusBanners(): React.JSX.Element {
     return () => {
       cancelled = true
     }
-  }, [show, t])
+  }, [checkForUpdates, show, t])
 
   // Electron MainWindow software disabler indicators: banners follow the
   // VantageDisabler / LegionZoneDisabler / FnKeysDisabler status (polled).
   useEffect(() => {
+    if (!pollSoftwareDisablers) return
     let stopPoll: (() => void) | null = null
     const startPoll = (): void => {
       if (stopPoll) return
@@ -128,7 +141,7 @@ export default function AppStatusBanners(): React.JSX.Element {
       unsubscribeVisibility()
       haltPoll()
     }
-  }, [softwareStart])
+  }, [pollSoftwareDisablers, softwareStart])
 
   useEffect(() => {
     for (const banner of SOFTWARE_BANNERS) {

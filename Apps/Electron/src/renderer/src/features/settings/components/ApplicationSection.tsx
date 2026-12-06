@@ -11,6 +11,9 @@ import HardwareSensorSectionsModal from './HardwareSensorSectionsModal'
 
 type AppSettings = Record<string, unknown>
 
+/** Vantage/Legion Zone/Fn Keys conflict handling is a Windows-only Host feature. */
+const IS_WINDOWS = (window.bridge?.platform ?? 'win32') === 'win32'
+
 const SENSOR_REFRESH_INTERVALS = [1, 2, 3, 5]
 
 const AUTORUN_OPTIONS: { value: AutorunState; labelKey: string }[] = [
@@ -110,6 +113,7 @@ export default function ApplicationSection(): React.JSX.Element {
   const [disablers, setDisablers] = useState<Record<string, DisablerStatus>>({})
 
   useEffect(() => {
+    if (!IS_WINDOWS) return
     let cancelled = false
     for (const item of DISABLER_ITEMS) {
       softwareApi
@@ -360,8 +364,10 @@ export default function ApplicationSection(): React.JSX.Element {
         />
       ))}
 
-      <div className="udt-settings-group-title">{t('settings.application.groupSoftware')}</div>
-      {DISABLER_ITEMS.map((item) => {
+      {IS_WINDOWS && (
+        <div className="udt-settings-group-title">{t('settings.application.groupSoftware')}</div>
+      )}
+      {IS_WINDOWS && DISABLER_ITEMS.map((item) => {
         const status = disablers[item.app]
         if (status === undefined || !status.visible) return null
         return (

@@ -835,6 +835,8 @@ function createSettingsPageFixture({ loadImpl, featuresImpl } = {}) {
       './components/UpdateSection': { UpdateSection: Section },
       './components/settings.css': {},
       '../../shared/state/loadingStore': { useLoadingStore: loadingStore },
+      '../../shared/state/hostCapabilitiesStore': { useHostCapabilitiesStore: () => null },
+      '../../shared/platform/rpc-support': { supportsUpdateChecks: () => true },
       '../../shared/settings/settingsStore': { useSettingsStore: settingsStore },
       antd: { Tooltip },
       react: renderer.react,
@@ -845,7 +847,10 @@ function createSettingsPageFixture({ loadImpl, featuresImpl } = {}) {
       },
       'react/jsx-runtime': jsxRuntime
     },
-    { console: { warn: (...args) => calls.warnings.push(args) } }
+    {
+      console: { warn: (...args) => calls.warnings.push(args) },
+      window: { bridge: { platform: 'win32' } }
+    }
   )
 
   renderer.render(() => pageModule.default())
