@@ -66,6 +66,16 @@ Universal Device Toolkit（UDT，原 Lenovo Legion Toolkit）是一款轻量级 
 - 不支持的机器：希望硬件项被诚实隐藏（基础模式），而不是假开关
 - 人和 Agent 共用 `udt`（应用在跑，设置里打开 CLI；`udt-cli` 仍为兼容别名），代码是 GPL 开源能自己看
 
+**从 Lenovo Legion Toolkit 迁移？**
+
+UDT 延续同一套 GPL-3.0 代码，但不是同一个下载：
+
+- **两套 Windows 壳**：默认 WebView2；未安装或不想用 WebView2 Runtime 时，另有独立 Electron 兼容安装包。
+- **内置更多能力**：动作自动化与宏、带机器可读 `doctor` 输出的 `udt` CLI、网络加速、指针光标工具、共享传感器 OSD。
+- **25 种语言**，中英文发布说明。
+- **Linux 起步**：实验性可移植 Host 与 CrossPlatform 诊断 CLI 已能读取拯救者遥测，并通过 sysfs 切换性能模式、电池养护与键盘背光；尚无官方 Linux 安装包，见 [LINUX.md](Docs/LINUX.md)。
+- **2026 年持续维护**：从 v4.2.1 到 v6.1.6 稳定发布，每个版本都做兼容性、安全与 CI 工作。
+
 现成发帖文案：[PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · 投放手册 [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
 
 本仓库是在 GPL-3.0 许可下持续维护的独立项目，重点覆盖兼容性修复、安全加固、CI/发布自动化、新机型识别与 Windows 兼容维护。旧版 Lenovo Legion Toolkit 用户升级后可保留设置与数据；包管理器身份在 6.x 断代（winget 改为 `SSC-STUDIO.UniversalDeviceToolkit`，Scoop 改为 `universaldevicetoolkit`），旧包 ID 不支持原地升级。正式产品以 **Windows 为先**：默认提供 WebView2 安装包与便携包，历史 Full/Online 名称保留为兼容别名。6.1.4 起另提供独立 Electron 兼容安装包，两壳均内嵌自包含 win-x64 Host。Linux 保持**实验性**（Electron 壳、可移植 Host、CrossPlatform 诊断 CLI），没有官方 Electron 发行包。**macOS 支持已暂停**：保留源码供未来恢复，当前不构建、不打包、不运行 macOS CI，也不提供支持或验证承诺。Android 和移动端伴侣应用不在项目范围内，也不受支持。
@@ -224,7 +234,7 @@ Linux 保留以下实验性开发面，没有官方 Electron 发行包：
 
 | 能力 | Windows（已支持） | Linux（实验） |
 |---|---|---|
-| 联想硬件控制（Fn+Q、RGB、风扇曲线、独显、电池养护） | 是 | 否 |
+| 联想硬件控制（Fn+Q、RGB、风扇曲线、独显、电池养护） | 是 | 部分：性能模式、电池养护、键盘背光（sysfs）；无 RGB、独显、EC 控制 |
 | Windows 系统优化 | 是 | 否（可移植 Host 对该域打桩） |
 | 主题、应用内更新、日志界面 | 是 | 壳层可能渲染；无官方更新通道或发行资源 |
 | 标题栏 / 菜单 / 托盘 / OSD 壳 | 是 | 壳代码存在；不是已发布产品 |
@@ -879,7 +889,7 @@ crowdin download --config crowdin.yml
 
 ### ⭐ 如果 UDT 帮到你，请点个 Star
 
-GitHub 靠 Star 排序。点一下，下一个想卸 Vantage 的拯救者用户才找得到这个工具。目标：**1,000 stars**。
+GitHub 靠 Star 排序。点一下，下一个想卸 Vantage 的拯救者用户才找得到这个工具。下一里程碑：**100 stars**；等做出 Linux 与 Windows 社区都能分享的版本后，再讨论更大的目标。
 
 [![Star this repo](https://img.shields.io/github/stars/SSC-STUDIO/UniversalDeviceToolkit?style=social&label=Star%20UDT)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/stargazers)
 

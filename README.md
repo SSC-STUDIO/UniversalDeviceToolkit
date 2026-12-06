@@ -4,6 +4,7 @@
 
 [![CI Tests](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/actions/workflows/Ci-tests.yml/badge.svg?branch=master)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/actions/workflows/Ci-tests.yml)
 [![GitHub release](https://img.shields.io/github/v/release/SSC-STUDIO/UniversalDeviceToolkit?color=blue)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest)
+[![Website](https://img.shields.io/badge/Website-ssc--studio.github.io-5b8cff)](https://ssc-studio.github.io/UniversalDeviceToolkit/)
 [![GitHub stars](https://img.shields.io/github/stars/SSC-STUDIO/UniversalDeviceToolkit?style=social)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/stargazers)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![GitHub downloads](https://img.shields.io/github/downloads/SSC-STUDIO/UniversalDeviceToolkit/total)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases)
@@ -70,6 +71,16 @@ UDT is an actively maintained GPL-3.0 project focused on compatibility updates, 
 - Legion / LOQ owners who want to drop Vantage but keep Fn+Q, RGB, and dGPU controls
 - Owners of unsupported machines who want those hardware items hidden honestly (basic mode)
 - People and agents sharing `udt` (app running, Settings → CLI on; `udt-cli` still works as an alias), plus GPL source you can actually read
+
+**Coming from Lenovo Legion Toolkit?**
+
+UDT continues that GPL-3.0 codebase, but it is not the same download:
+
+- **Two Windows shells.** WebView2 is the default client; a separate Electron compatibility installer works when the WebView2 Runtime is missing or unwelcome.
+- **More built in.** Actions automation and macros, the `udt` CLI with machine-readable `doctor` output, network acceleration, cursor and pointer tools, and a shared sensor OSD.
+- **25 languages** with release notes in English and Chinese.
+- **Linux first steps.** An experimental portable Host and CrossPlatform diagnostics CLI already read Legion telemetry and switch power mode, battery conservation and keyboard backlight through sysfs. There is no official Linux package yet; see [LINUX.md](Docs/LINUX.md).
+- **Steady 2026 maintenance.** Shipping since v4.2.1 through v6.1.6 with compatibility, security and CI work on every release.
 
 Ready-to-post copy: [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · [PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · posting playbook [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
 
@@ -245,7 +256,7 @@ official release artifacts.
 
 | Capability | Windows (supported) | Linux (experimental) |
 |---|---|---|
-| Lenovo hardware control (Fn+Q, RGB, fan curves, dGPU, battery care) | Yes | No |
+| Lenovo hardware control (Fn+Q, RGB, fan curves, dGPU, battery care) | Yes | Partial: power mode, battery conservation and keyboard backlight through sysfs; no RGB, dGPU or EC controls |
 | Windows system optimization | Yes | No (portable Host stubs those domains) |
 | Themes, in-app updates, logs UI | Yes | Shell may render; no official update channel or release assets |
 | Title bar / menu / tray / OSD chrome | Yes | Shell code exists; not a shipped product |
@@ -924,7 +935,7 @@ This project is a modified continuation derived from [Lenovo Legion Toolkit](htt
 
 ### ⭐ If UDT helped, star it
 
-GitHub ranks repos by stars. One click is how the next Legion owner finds a Vantage-free toolkit. Target: **1,000 stars**.
+GitHub ranks repos by stars. One click is how the next Legion owner finds a Vantage-free toolkit. Next milestone: **100 stars**; larger targets only after a release the Linux and Windows communities can share.
 
 [![Star this repo](https://img.shields.io/github/stars/SSC-STUDIO/UniversalDeviceToolkit?style=social&label=Star%20UDT)](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/stargazers)
 

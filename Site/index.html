@@ -1,16 +1,158 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal Device Toolkit</title>
-    <meta property="og:title" content="Universal Device Toolkit">
-    <meta property="og:description" content="Lightweight hardware control and device management toolkit for Windows.">
-    <meta property="og:image" content="Assets/Screenshot_main.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universal Device Toolkit</title>
+  <meta name="description" content="Open-source Lenovo Legion hardware control for Windows, with an experimental Linux portable Host and CLI. No account, no telemetry.">
+  <meta property="og:title" content="Universal Device Toolkit">
+  <meta property="og:description" content="Open-source Lenovo Legion hardware control for Windows, plus experimental Linux support. No account, no telemetry.">
+  <meta property="og:image" content="Screenshot_main.png">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #14161a;
+      --surface: #1c1f26;
+      --surface-2: #242833;
+      --text: #e8eaf0;
+      --muted: #a4abbb;
+      --accent: #d43333;
+      --accent-2: #5b8cff;
+      --border: #2f3542;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Microsoft YaHei UI", sans-serif;
+      line-height: 1.6;
+    }
+    a { color: var(--accent-2); }
+    img { max-width: 100%; height: auto; }
+    .shell { width: min(1040px, 92vw); margin: 0 auto; }
+    header { padding: 52px 0 12px; }
+    .brand { display: flex; align-items: center; gap: 16px; }
+    .brand img { width: 64px; height: 64px; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.6rem); letter-spacing: -0.02em; }
+    .tagline { margin: 6px 0 0; color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 26px 0 0; }
+    .button {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 20px; border-radius: 10px; border: 1px solid var(--border);
+      text-decoration: none; font-weight: 600; color: var(--text); background: var(--surface-2);
+    }
+    .button--primary { background: #2ea44f; border-color: #2ea44f; color: #fff; }
+    .button--ghost { background: transparent; }
+    .button:hover { filter: brightness(1.1); }
+    main { padding: 28px 0 56px; }
+    section { margin-top: 40px; }
+    h2 { font-size: 1.25rem; margin: 0 0 14px; }
+    .shot {
+      margin-top: 34px; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: var(--surface); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .card h3 { margin: 0 0 6px; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    ol.steps { margin: 0; padding-left: 1.2rem; }
+    ol.steps li { margin: 8px 0; }
+    .notice {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      border-radius: 0 10px 10px 0; padding: 12px 16px; color: var(--muted); font-size: 0.95rem;
+    }
+    .notice strong { color: var(--text); }
+    footer { border-top: 1px solid var(--border); padding: 26px 0 44px; color: var(--muted); font-size: 0.92rem; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 10px; }
+    code { background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: 0.88em; }
+  </style>
 </head>
 <body>
-    <h1>Universal Device Toolkit</h1>
-    <p>Hardware control, automation, and system optimization.</p>
-    <img src="Assets/Screenshot_main.png" alt="Universal Device Toolkit Screenshot">
+  <header class="shell">
+    <div class="brand">
+      <img src="Logo.png" alt="Universal Device Toolkit logo">
+      <div>
+        <h1>Universal Device Toolkit</h1>
+        <p class="tagline">Open-source Lenovo Legion hardware control for Windows &mdash; Fn+Q power modes, keyboard lighting, GPU modes and battery care. No account, no telemetry, no background service.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="button button--primary" href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest">Download for Windows</a>
+      <a class="button button--ghost" href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit">Star on GitHub</a>
+      <a class="button button--ghost" href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/README.md">Documentation</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="shot">
+      <img src="Screenshot_main.png" alt="Universal Device Toolkit console showing live sensors, power modes and hybrid mode on a Legion Y9000P">
+    </div>
+
+    <section>
+      <h2>Why UDT</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Direct hardware control</h3>
+          <p>Power modes, RGB and white backlight, dGPU/MUX switching, fan curves, overclocking and battery care on supported Lenovo Legion, LOQ and IdeaPad Gaming machines.</p>
+        </div>
+        <div class="card">
+          <h3>No account, no telemetry</h3>
+          <p>Nothing runs in the background unless you leave the app in the tray. Settings live on your machine and no Lenovo account is required.</p>
+        </div>
+        <div class="card">
+          <h3>Two Windows shells</h3>
+          <p>The default WebView2 client is small; a separate Electron compatibility installer bundles Chromium for machines without the WebView2 Runtime.</p>
+        </div>
+        <div class="card">
+          <h3>Automation and CLI</h3>
+          <p>Automation pipelines, macros, and a machine-readable <code>udt</code> CLI for scripts and AI agents while the app is running.</p>
+        </div>
+        <div class="card">
+          <h3>25 languages</h3>
+          <p>Full community localization, including Simplified and Traditional Chinese, with release notes in English and Chinese.</p>
+        </div>
+        <div class="card">
+          <h3>Linux, experimental</h3>
+          <p>A portable Host and diagnostics CLI read Legion telemetry and switch power mode, battery conservation and keyboard backlight through sysfs. No official Linux package yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Install</h2>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest">GitHub Releases</a> and download the Windows installer (WebView2 default, or the Electron compatibility installer).</li>
+        <li>Verify the download against the release's <code>SHA256.txt</code> manifest.</li>
+        <li>Install and launch. Unsupported hardware toggles stay hidden instead of pretending to work.</li>
+      </ol>
+      <div class="notice">
+        <strong>Unsigned builds.</strong> Official Windows packages are not code-signed, so SmartScreen may warn. The published SHA256 manifest is the integrity check. Linux packages are experimental and not part of the official release set.
+      </div>
+    </section>
+
+    <section>
+      <h2>Compatibility</h2>
+      <p class="tagline">Supported Lenovo gaming and creator machines get full hardware controls. Other PCs start in basic mode: hardware toggles stay hidden while language, theme, logs and diagnostics keep working. See the <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/README.md#compatibility">compatibility section</a> for the current device families.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell">
+      <div class="footer-links">
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit">GitHub</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases">Releases</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/README.md">README</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/README_zh-hans.md">中文说明</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/Docs/LINUX.md">Linux notes</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues">Issues</a>
+        <a href="https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/LICENSE">GPL-3.0</a>
+      </div>
+      <div>Universal Device Toolkit is an independent GPL-3.0 project based on Lenovo Legion Toolkit. Not affiliated with Lenovo.</div>
+    </div>
+  </footer>
 </body>
 </html>

@@ -10,6 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added / 新增
+- Landing page for the GitHub Pages site: download path, Windows shell choices, compatibility entry points, the experimental Linux status and a star call to action.
+- Repository docs: a "Coming from Lenovo Legion Toolkit?" section that explains how UDT differs from the project it continues, and a Linux capability matrix that reflects the sysfs power/battery/keyboard controls the portable Host actually drives.
+
+### Fixed / 修复
+- Linux power mode: the Host, the portable CLI and the diagnostics CLI now share one fallback order (power-profiles-daemon → tuned → ACPI `platform_profile`, including the newer `platform-profile` class device). A shipped-but-broken `powerprofilesctl` (for example a distro package without its Python bindings) degrades to the ACPI interface with an explanatory note instead of reporting an unknown profile.
+- Linux control honesty: `controls` and `doctor` now report the real writability of the ACPI platform profile and CPU governor sysfs nodes (libc `access(2)` probe) and point at `Scripts/linux/udt-linux-permissions.sh` when the desktop user cannot write them, instead of promising changes that would fail with EACCES.
+- Linux permissions: the helper script and udev rules now also cover the `platform-profile` class device, cpufreq `scaling_governor` and `power_supply` charge thresholds. Re-run `sudo ./Scripts/linux/install-linux-hardware.sh` after upgrading.
+- Electron on Linux: the renderer no longer polls Windows-only Host RPCs (`dashboardHardware.*`, `software.getStatus`, `system.accentColor.get`, `app.update.check`, `bootLogo.getStatus`, `keyboard.detect`) that the portable Host rejects with `-32099`; Windows-only settings sections (update, software disablers, HWiNFO, boot logo, refresh-rate exclusions, power plans, smart keys) are hidden on other platforms.
+- Electron tray: the Power Mode section now calls the Host's real `feature.*` RPC surface and updates the StatusNotifierItem menu after a mode change; the previous parallel `features.*` names never existed, so the section could not appear.
+- Electron on Linux: the power mode card describes the ACPI platform profile instead of promising the Windows-only Fn+Q shortcut (copy localized in all 25 languages).
+
 ## [6.1.6] - 2026-11-01
 
 ### Highlights
