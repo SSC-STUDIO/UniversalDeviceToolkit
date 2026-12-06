@@ -111,6 +111,8 @@ StyleCopReport.xml
 *.log
 body.json
 resp.json
+# Local agent/debug captures (sensor snapshots etc.); never part of the build.
+debug-*.json
 *.tlog
 *.vspscc
 *.vssscc
