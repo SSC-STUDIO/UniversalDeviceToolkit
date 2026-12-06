@@ -4,6 +4,13 @@ import { parseInstallerSelectionArguments } from '../shared/installer-selection'
 
 const installerSelection = parseInstallerSelectionArguments(process.argv)
 
+// The renderer keeps one bridge:event subscription per long-lived store
+// (settings, sensors, capabilities, ui activity, tray navigation, ...). That
+// exceeds Node's default 10-listener warning threshold; the subscriptions are
+// intentional and cleaned up on unmount, so raise the ceiling instead of
+// flooding the console with MaxListenersExceededWarning.
+ipcRenderer.setMaxListeners(50)
+
 const bridge = {
   shellVariant: 'electron-compatibility' as const,
   /** Runtime platform ('darwin' on macOS) — drives native title bar layout. */
