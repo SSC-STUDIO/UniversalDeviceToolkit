@@ -199,6 +199,27 @@ UDT_PLATFORM=linux ./build.sh host
 
 Equivalent portable Host publishes need `-p:UDTWindows=false`; do not use the Windows target framework with Linux RIDs. Portable Host returns `-32099` for unsupported Windows-only RPC.
 
+Non-Windows hosts do not need PowerShell for the shipping publish. The
+`PruneShippingAppFootprint` target uses `powershell` on Windows, `pwsh` where
+available on Linux/macOS, and otherwise the POSIX port
+`Scripts/prune-shipping-footprint.sh` (same PDB, debugger-artifact and satellite
+pruning) so the payload still passes the packaging footprint audit.
+
+The portable Host restore targets `net10.0` while the committed
+`packages.lock.json` files describe the Windows target framework. A local
+portable publish on Linux therefore rewrites those tracked files; restore them
+before committing (`git checkout -- '*/packages.lock.json'`). CI builds from a
+clean checkout and does not commit them.
+
+A validated local Linux package sequence (Arch Linux, KDE Wayland, electron-builder 26):
+
+```bash
+npm --prefix Apps/Electron ci
+UDT_PLATFORM=linux bash build.sh host
+npm --prefix Apps/Electron run build
+npm --prefix Apps/Electron exec -- electron-builder --config Apps/Electron/electron-builder.yml --linux
+```
+
 `npm run dist:linux` requires a previously published portable Host under `Apps/Host/publish/linux-x64`. Linux AppImage/DEB assets are unsigned. macOS build and packaging source is retained for future restoration, but those entry points are inactive and unsupported; this guide does not provide a macOS build or distribution path.
 
 The manually dispatched `experimental-packages.yml` prepares experimental Linux assets against an existing release tag. With `attach_to_release=false`, it uploads workflow artifacts only; explicit `true` attaches experimental assets and their separate hash manifest. It never creates a tag or Release or replaces official Windows assets. macOS is excluded while support is paused.

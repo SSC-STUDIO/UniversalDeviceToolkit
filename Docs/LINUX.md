@@ -43,6 +43,10 @@ power-profiles-daemon profiles.
 
 ## Prerequisites
 
+- A .NET 10 SDK and Node.js for local builds. PowerShell is not required:
+  the shipping Host prune falls back to a POSIX shell script on Linux.
+  Packaging additionally needs the Electron build dependencies (`npm ci` once);
+  see [DEPLOYMENT.md](DEPLOYMENT.md#experimental-linux-builds).
 - Kernel headers for the running kernel (`dkms` needs them to build).
 - `CONFIG_ACPI_WMI` (default on Arch/Fedora/Ubuntu).
 - Group membership: the desktop user must be in the `video` group.
