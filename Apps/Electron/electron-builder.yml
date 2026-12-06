@@ -159,6 +159,9 @@ linux:
     - target: deb
       arch:
         - x64
+  # Keep the packaged .desktop filename in sync with Electron's app_id so KDE
+  # and GNOME can associate running windows with the launcher entry.
+  syncDesktopName: true
   category: Utility
   artifactName: UniversalDeviceToolkit-${version}-${os}-${arch}.${ext}
   icon: buildResources/icons

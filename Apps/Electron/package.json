@@ -1,6 +1,7 @@
 {
   "name": "universal-device-toolkit-electron",
   "productName": "Universal Device Toolkit",
+  "desktopName": "universal-device-toolkit.desktop",
   "version": "6.1.6",
   "description": "Universal Device Toolkit - Electron desktop client",
   "author": "Universal Device Toolkit Contributors",
