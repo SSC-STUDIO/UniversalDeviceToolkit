@@ -157,6 +157,17 @@ namespace UdtVerification {
             return true;
         }
 
+        public bool WaitForExit(int milliseconds) {
+            return process.WaitForExit(milliseconds);
+        }
+
+        public int ActiveProcessCount() {
+            Accounting info;
+            if (!QueryInformationJobObject(job, 1, out info, (uint)Marshal.SizeOf(typeof(Accounting)), IntPtr.Zero))
+                throw new Win32Exception();
+            return (int)info.ActiveProcesses;
+        }
+
         public void Stop() {
             if (job == IntPtr.Zero) return;
             if (!IsComplete() && !TerminateJobObject(job, 1)) throw new Win32Exception();
@@ -318,12 +329,21 @@ function Invoke-Installer([hashtable]$Package, [switch]$ExpectFailure) {
     Assert-Condition ((Get-FileHash -LiteralPath $Package.Path -Algorithm SHA256).Hash -eq $Package.Hash) 'The installer changed after verification.'
     # NSIS requires /D= last and unquoted, including a destination with spaces.
     $process = Start-VerificationProcess $Package.Path "/S /D=$installation"
-    if (-not $process.WaitForCompletion($TimeoutSeconds * 1000)) {
+    # Wait for the installer process itself, not for the job to drain: silent
+    # installs starting with 6.1.6 launch the installed app as a child so the
+    # user sees the update. That app stays inside the verification job, so a
+    # job-quiescence wait can never complete. The installer exit code is the
+    # installation result; stop the launched app so the harness leaves nothing
+    # running.
+    if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
         $process.Stop()
         throw "Installer timed out: $($Package.Name)"
     }
-    if ($ExpectFailure) { Assert-Condition ($process.ExitCode -ne 0) 'The injected registration failure was unexpectedly accepted.' }
-    else { Assert-Condition ($process.ExitCode -eq 0) "Installer failed ($($process.ExitCode)): $($Package.Name)" }
+    $exitCode = $process.ExitCode
+    $launched = $process.ActiveProcessCount()
+    if ($launched -gt 0) { $process.Stop() }
+    if ($ExpectFailure) { Assert-Condition ($exitCode -ne 0) 'The injected registration failure was unexpectedly accepted.' }
+    else { Assert-Condition ($exitCode -eq 0) "Installer failed ($exitCode): $($Package.Name)" }
 }
 
 function Assert-Installation([string]$Channel) {
