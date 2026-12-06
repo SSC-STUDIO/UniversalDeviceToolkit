@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Leistungsmodus',
       "powerMode.desc": 'Leistungsmodus ändern.\nDer Leistungsmodus kann auch mit Fn+Q geändert werden.',
+      "powerMode.descLinux": "Leistungsmodus ändern.\nUnter Linux wird das ACPI-Plattformprofil umgeschaltet.",
       "powerMode.hint": 'Sie können ihn schnell mit der Tastenkombination Fn+Q ändern.',
       "powerMode.warning": 'Der Leistungsmodus funktioniert möglicherweise nicht richtig, wenn kein Netzteil angeschlossen ist.',
       battery: 'Akku-Lademodus',

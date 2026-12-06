@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Mod putere',
       "powerMode.desc": 'Schimbă modul de performanță.\nModul de performanță poate fi schimbat și cu Fn+Q.',
+      "powerMode.descLinux": "Schimbarea modului de performanță.\nÎn Linux comută profilul de platformă ACPI.",
       "powerMode.hint": 'Îl puteți schimba rapid cu comanda rapidă Fn+Q.',
       "powerMode.warning": 'Este posibil ca modul de performanță să nu funcționeze corect când alimentatorul nu este conectat.',
       battery: 'Mod de încărcare a bateriei',

@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'وضع الطاقة',
       "powerMode.desc": 'تغيير وضع الأداء.\nيمكن أيضاً تغيير وضع الأداء باستخدام Fn+Q.',
+      "powerMode.descLinux": "تغيير وضع الأداء.\nفي Linux يتم تبديل ملف تعريف منصة ACPI.",
       "powerMode.hint": 'يمكنك تغييره بسرعة عبر اختصار Fn+Q.',
       "powerMode.warning": 'قد لا يعمل وضع الأداء بشكل صحيح عند عدم توصيل محول الطاقة.',
       battery: 'وضع شحن البطارية',

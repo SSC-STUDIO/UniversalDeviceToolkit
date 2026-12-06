@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Tryb wydajności',
       "powerMode.desc": 'Zmień tryb wydajności.\nTryb wydajności można również zmieniać klawiszem Fn+Q.',
+      "powerMode.descLinux": "Zmiana trybu wydajności.\nW systemie Linux przełącza profil platformy ACPI.",
       "powerMode.hint": 'Możesz szybko go zmienić skrótem Fn+Q.',
       "powerMode.warning": 'Tryb wydajności może nie działać poprawnie, gdy zasilacz nie jest podłączony.',
       battery: 'Tryb ładowania baterii',

@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Modo de energía',
       "powerMode.desc": 'Cambiar el modo de rendimiento.\nTambién puede cambiarse con Fn+Q.',
+      "powerMode.descLinux": "Cambiar el modo de rendimiento.\nEn Linux se cambia el perfil de plataforma ACPI.",
       "powerMode.hint": 'Puede cambiarlo rápidamente con el atajo Fn+Q.',
       "powerMode.warning": 'El modo de rendimiento puede no funcionar correctamente sin el adaptador conectado.',
       battery: 'Modo de carga de batería',

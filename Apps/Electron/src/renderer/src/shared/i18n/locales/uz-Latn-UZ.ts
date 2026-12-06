@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Quvvat rejimi',
       "powerMode.desc": 'Ish rejimini oʻzgartirish.\nIsh rejimini Fn+Q bilan ham oʻzgartirish mumkin.',
+      "powerMode.descLinux": "Ish rejimini oʻzgartirish.\nLinuxda ACPI platforma profili almashtiriladi.",
       "powerMode.hint": 'Uni Fn+Q yorligʻi bilan tezda oʻzgartirishingiz mumkin.',
       "powerMode.warning": 'Quvvat adapteri ulanmagan boʻlsa, ish rejimi toʻgʻri ishlamasligi mumkin.',
       battery: 'Batareya zaryadlash rejimi',

@@ -213,7 +213,14 @@ function DashboardFeatureCard({ feature }: { feature: FeatureKey }): React.JSX.E
   if (HIDE_SINGLE_OPTION_FEATURES.has(feature) && states.length < 2) return null
 
   const title = t(`feature.${feature}`, { defaultValue: feature })
-  const description = t(`feature.${feature}.desc`, { defaultValue: '' })
+  // The Fn+Q shortcut is a Windows control feature. The portable Linux/macOS
+  // host drives the ACPI platform profile instead, so the card must not promise
+  // a shortcut that does nothing there.
+  const descriptionKey =
+    feature === 'powerMode' && (window.bridge?.platform ?? 'win32') !== 'win32'
+      ? 'feature.powerMode.descLinux'
+      : `feature.${feature}.desc`
+  const description = t(descriptionKey, { defaultValue: '' })
   const isToggle = TOGGLE_FEATURES.has(feature)
   const notSupportedReason = t('dashboard.card.notSupported', {
     defaultValue: 'Not supported on this device'

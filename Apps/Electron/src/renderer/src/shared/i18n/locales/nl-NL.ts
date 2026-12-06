@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Energiemodus',
       "powerMode.desc": 'Wijzig de prestatiemodus.\nDe prestatiemodus kan ook worden gewijzigd met Fn+Q.',
+      "powerMode.descLinux": "Prestatiemodus wijzigen.\nOp Linux wordt het ACPI-platformprofiel gewijzigd.",
       "powerMode.hint": 'U kunt deze snel wijzigen met de sneltoets Fn+Q.',
       "powerMode.warning": 'De prestatiemodus werkt mogelijk niet goed wanneer de netadapter niet is aangesloten.',
       battery: 'Batterijlaadmodus',

@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Režim výkonu',
       "powerMode.desc": 'Zmeniť výkonový režim.\nVýkonový režim môžete zmeniť aj pomocou Fn+Q.',
+      "powerMode.descLinux": "Zmena režimu výkonu.\nV Linuxe prepína profil platformy ACPI.",
       "powerMode.hint": 'Rýchlo ho môžete prepnúť skratkou Fn+Q.',
       "powerMode.warning": 'Výkonový režim nemusí fungovať správne, keď nie je pripojený sieťový adaptér.',
       battery: 'Režim nabíjania batérie',

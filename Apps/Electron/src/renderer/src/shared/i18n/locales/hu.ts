@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Teljesítménymód',
       "powerMode.desc": 'Teljesítmény üzemmód váltása.\nA teljesítménymódot az Fn+Q billentyűkombinációval is módosíthatja.',
+      "powerMode.descLinux": "Teljesítménymód módosítása.\nLinuxon az ACPI platformprofilt kapcsolja.",
       "powerMode.hint": 'Gyorsan válthat az Fn+Q gyorsbillentyűvel.',
       "powerMode.warning": 'A teljesítménymód nem biztos, hogy megfelelően működik, ha a tápadapter nincs csatlakoztatva.',
       battery: 'Akkumulátor töltési mód',

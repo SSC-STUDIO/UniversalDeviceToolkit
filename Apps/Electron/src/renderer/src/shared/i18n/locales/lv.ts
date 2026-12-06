@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Barošanas režīms',
       "powerMode.desc": 'Mainiet veiktspējas režīmu.\nVeiktspējas režīmu var mainīt arī ar Fn+Q.',
+      "powerMode.descLinux": "Veiktspējas režīma maiņa.\nOperētājsistēmā Linux pārslēdz ACPI platformas profilu.",
       "powerMode.hint": 'To var ātri mainīt ar Fn+Q saīsni.',
       "powerMode.warning": 'Veiktspējas režīms var nedarboties pareizi, ja nav pievienots barošanas adapteris.',
       battery: 'Akumulatora uzlādes režīms',

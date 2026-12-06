@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Chế độ nguồn',
       "powerMode.desc": 'Thay đổi chế độ hiệu suất.\nChế độ hiệu suất cũng có thể được thay đổi bằng Fn+Q.',
+      "powerMode.descLinux": "Thay đổi chế độ hiệu năng.\nTrên Linux, hồ sơ nền tảng ACPI được chuyển đổi.",
       "powerMode.hint": 'Bạn có thể nhanh chóng thay đổi nó bằng phím tắt Fn+Q.',
       "powerMode.warning": 'Chế độ hiệu suất có thể không hoạt động bình thường khi không kết nối bộ đổi nguồn.',
       battery: 'Chế độ sạc pin',

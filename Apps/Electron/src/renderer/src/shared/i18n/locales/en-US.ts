@@ -299,6 +299,7 @@ const enUS = {
     feature: {
       powerMode: 'Power Mode',
       'powerMode.desc': 'Change performance mode.\nPerformance mode can also be changed with Fn+Q.',
+      "powerMode.descLinux": "Change the power mode.\nOn Linux this switches the ACPI platform profile.",
       'powerMode.hint': 'You can quickly change it with the Fn+Q shortcut.',
       'powerMode.warning': 'Performance mode may not work properly when the power adapter is not connected.',
       battery: 'Battery Charging Mode',

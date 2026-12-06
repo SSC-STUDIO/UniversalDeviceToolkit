@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'パワーモード',
       "powerMode.desc": 'パフォーマンスモードを変更します。\nパフォーマンスモードはFn+Qでも変更できます。',
+      "powerMode.descLinux": "パフォーマンスモードを変更します。\nLinux では ACPI プラットフォームプロファイルを切り替えます。",
       "powerMode.hint": 'Fn+Q ショートカットを使用してすぐに変更できます。',
       "powerMode.warning": '電源アダプターが接続されていない場合、パフォーマンス モードが正しく動作しない場合があります。',
       battery: 'バッテリー充電モード',

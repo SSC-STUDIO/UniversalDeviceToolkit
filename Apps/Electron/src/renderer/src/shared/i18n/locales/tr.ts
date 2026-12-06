@@ -240,6 +240,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: 'Güç Modu',
       "powerMode.desc": 'Performans modunu değiştirin.\nPerformans modu Fn+Q ile de değiştirilebilir.',
+      "powerMode.descLinux": "Güç modunu değiştir.\nLinux’ta ACPI platform profilini değiştirir.",
       "powerMode.hint": 'Fn+Q kısayoluyla hızlıca değiştirebilirsiniz.',
       "powerMode.warning": 'Güç adaptörü bağlı değilken performans modu düzgün çalışmayabilir.',
       battery: 'Pil Şarj Modu',

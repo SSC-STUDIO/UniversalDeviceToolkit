@@ -276,6 +276,7 @@ export default withEnglishFallback({
     feature: {
       powerMode: '功耗模式',
       "powerMode.desc": '选择性能模式\n你可以通过快捷键 Fn+Q 快速更改。',
+      "powerMode.descLinux": "选择性能模式\nLinux 下会切换 ACPI 平台配置（platform_profile）。",
       "powerMode.hint": '你可以通过快捷键 Fn+Q 快速更改。',
       "powerMode.warning": '在未插入电源适配器的情况下，性能模式可能无法正常生效。',
       battery: '充电模式',
