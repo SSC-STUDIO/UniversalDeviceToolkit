@@ -553,30 +553,42 @@ internal sealed record CrossPlatformStatus(
             deviceSupport,
             DoctorReport.CreatePlaceholder(),
             supportLevel,
-            BuildCapabilities(isWindows, isMacOS, isLinux));
+            BuildCapabilities(isWindows, isMacOS, isLinux, powerProfile, cpuGovernor));
 
         return status with { Doctor = DoctorReport.Create(status) };
     }
 
-    private static CapabilityStatus[] BuildCapabilities(bool isWindows, bool isMacOS, bool isLinux) =>
+    private static CapabilityStatus[] BuildCapabilities(
+        bool isWindows,
+        bool isMacOS,
+        bool isLinux,
+        PowerProfileStatus powerProfile,
+        CpuGovernorStatus cpuGovernor) =>
     [
         Capability("CrossPlatformCli", "Cross-platform CLI", true, "This net10.0 entry point runs without WindowsDesktop, WPF, WMI, registry, or Win32 APIs."),
         Capability("MachineDiagnostics", "Machine diagnostics", true, "Reports OS, architecture, machine name, and .NET runtime."),
         Capability("HardwareIdentity", "Hardware identity", true, "Reads Windows WMI, Linux DMI, or macOS system profiler identity when available; avoids privileged hardware writes."),
         Capability("ReadOnlyTelemetry", "Read-only telemetry", true, "Reads Windows WMI, Linux procfs/sysfs, or macOS sysctl CPU and memory telemetry where available."),
         Capability("PowerDiagnostics", "Power diagnostics", true, "Reads Linux power_supply or macOS pmset battery and external power status without changing hardware state."),
-        Capability("PlatformPowerProfiles", "Platform power profiles", isMacOS || isLinux,
+        Capability("PlatformPowerProfiles", "Platform power profiles",
+            (isMacOS || isLinux) && IsPowerProfileAvailable(powerProfile),
             isLinux
-                ? "Can inspect and set Linux power-profiles-daemon profiles through powerprofilesctl."
+                ? "Can inspect and set Linux platform profiles through power-profiles-daemon, tuned, or the ACPI platform_profile sysfs interface."
                 : isMacOS
                     ? "Can inspect and set macOS low power mode through pmset."
                     : "Use the Windows desktop app for Windows power mode and Lenovo thermal mode integration.",
             isLinux ? "Capability_PlatformPowerProfiles_Linux_Detail" : isMacOS ? "Capability_PlatformPowerProfiles_Mac_Detail" : "Capability_PlatformPowerProfiles_Windows_Detail"),
-        Capability("CpuGovernor", "CPU governor", isLinux,
+        Capability("CpuGovernor", "CPU governor", isLinux && cpuGovernor.Policies.Length > 0,
             isLinux
-                ? "Can inspect and set Linux CPU frequency governors through /sys/devices/system/cpu."
+                ? cpuGovernor.CanSetGovernor
+                    ? "Can inspect and set Linux CPU frequency governors through /sys/devices/system/cpu."
+                    : "Can inspect Linux CPU frequency governors through /sys/devices/system/cpu; setting them requires the sysfs permission helper (Scripts/linux/udt-linux-permissions.sh)."
                 : "Linux CPU governor control is not available on this platform.",
-            isLinux ? "Capability_CpuGovernor_Linux_Detail" : "Capability_CpuGovernor_Other_Detail"),
+            isLinux
+                ? cpuGovernor.CanSetGovernor
+                    ? "Capability_CpuGovernor_Linux_Detail"
+                    : "Capability_CpuGovernor_Linux_ReadOnly_Detail"
+                : "Capability_CpuGovernor_Other_Detail"),
         Capability("BatteryChargeLimit", "Battery charge limit", isLinux,
             isLinux
                 ? "Can inspect and set Linux battery charge thresholds through /sys/class/power_supply."
@@ -601,6 +613,11 @@ internal sealed record CrossPlatformStatus(
             isMacOS ? "Running on macOS; safe diagnostics are enabled." : "Not running on macOS.",
             isMacOS ? "Capability_MacOsDiagnostics_Mac_Detail" : "Capability_MacOsDiagnostics_Other_Detail")
     ];
+
+    private static bool IsPowerProfileAvailable(PowerProfileStatus profile) =>
+        !string.IsNullOrWhiteSpace(profile.ActiveProfile) ||
+        profile.CanSetProfile ||
+        profile.AvailableProfiles.Length > 0;
 
     private static CapabilityStatus Capability(
         string key,

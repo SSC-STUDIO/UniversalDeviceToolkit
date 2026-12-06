@@ -149,10 +149,11 @@
   <data name="Capability_HardwareIdentity_Detail"><value>在可用时读取 Linux DMI 或 macOS 系统信息，同时避免特权硬件写入。</value></data>
   <data name="Capability_ReadOnlyTelemetry_Detail"><value>在可用时读取 Linux procfs/sysfs 或 macOS sysctl 中的 CPU、内存、频率和安全温度/风扇遥测。</value></data>
   <data name="Capability_PowerDiagnostics_Detail"><value>读取 Linux power_supply 或 macOS pmset 的电池和外接电源状态，不更改硬件状态。</value></data>
-  <data name="Capability_PlatformPowerProfiles_Linux_Detail"><value>可通过 powerprofilesctl 查看和设置 Linux power-profiles-daemon 配置。</value></data>
+  <data name="Capability_PlatformPowerProfiles_Linux_Detail"><value>可通过 power-profiles-daemon、tuned 或 ACPI platform_profile 查看和设置 Linux 平台电源配置。</value></data>
   <data name="Capability_PlatformPowerProfiles_Mac_Detail"><value>可通过 pmset 查看和设置 macOS 低电量模式。</value></data>
   <data name="Capability_PlatformPowerProfiles_Windows_Detail"><value>Windows 电源模式和 Lenovo 散热模式请使用 Windows 桌面应用。</value></data>
   <data name="Capability_CpuGovernor_Linux_Detail"><value>可通过 /sys/devices/system/cpu 查看和设置 Linux CPU 频率调速器。</value></data>
+  <data name="Capability_CpuGovernor_Linux_ReadOnly_Detail"><value>可通过 /sys/devices/system/cpu 查看 Linux CPU 频率调速器；设置调速器需要运行 sysfs 权限助手（Scripts/linux/udt-linux-permissions.sh）。</value></data>
   <data name="Capability_CpuGovernor_Other_Detail"><value>此平台不提供 Linux CPU 调速器控制。</value></data>
   <data name="Capability_BatteryChargeLimit_Linux_Detail"><value>可通过 /sys/class/power_supply 查看和设置 Linux 电池充电阈值。</value></data>
   <data name="Capability_BatteryChargeLimit_Other_Detail"><value>此平台不提供 Linux 电池充电阈值控制。</value></data>
@@ -201,6 +202,7 @@
   <data name="Doctor_Value_ReadOnly"><value>只读</value></data>
   <data name="Doctor_Detail_NoPowerProfile"><value>无法从 {0} 获取平台电源配置。</value></data>
   <data name="Doctor_Detail_GovernorAvailable"><value>{0}，涵盖 {1} 个策略，来源为 {2}；{3}。</value></data>
+  <data name="Doctor_Detail_GovernorReadOnly"><value>{0}，涵盖 {1} 个策略，来源为 {2}；只读。请以 root 运行 Scripts/linux/udt-linux-permissions.sh（video 组）以启用更改。</value></data>
   <data name="Doctor_Detail_NoGovernor"><value>无法从 {0} 获取 CPU 调速器。</value></data>
   <data name="Doctor_Detail_ChargeLimitAvailable"><value>{0} 在 {2} 中将充电限制为 {1}%。</value></data>
   <data name="Doctor_Detail_NoChargeLimit"><value>无法从 {0} 获取电池充电上限。</value></data>

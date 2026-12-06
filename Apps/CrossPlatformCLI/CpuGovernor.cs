@@ -40,6 +40,13 @@ internal sealed class LinuxCpuGovernorProvider(IFileSystem fileSystem)
     private const string CpuRoot = "/sys/devices/system/cpu";
     private const string PolicyRoot = "/sys/devices/system/cpu/cpufreq";
 
+    /// <summary>
+    /// Hint shown when the cpufreq nodes are readable but root-owned, which is
+    /// the default until Scripts/linux/udt-linux-permissions.sh has run.
+    /// </summary>
+    internal const string ReadOnlyNote =
+        "The CPU governor sysfs nodes are not writable by the current user; run Scripts/linux/udt-linux-permissions.sh as root (video group) to enable CPU governor changes.";
+
     public CpuGovernorStatus Read()
     {
         var policies = CollectPolicyDirectories()
@@ -65,7 +72,11 @@ internal sealed class LinuxCpuGovernorProvider(IFileSystem fileSystem)
                 ToDisplayName(governor),
                 activeGovernor.Equals(governor, StringComparison.OrdinalIgnoreCase)))
             .ToArray();
-        var canSetGovernor = policies.Any(policy => policy.AvailableGovernors.Length > 0);
+        // Governor changes are only possible when the sysfs node itself is
+        // writable, not merely when the policy advertises the governor. The
+        // default state is root-owned 0644, which the permission helper fixes.
+        var canSetGovernor = policies.Any(policy =>
+            policy.AvailableGovernors.Length > 0 && fileSystem.IsWritable(policy.ScalingGovernorPath));
 
         return new CpuGovernorStatus(
             "linux-cpufreq",
@@ -73,7 +84,7 @@ internal sealed class LinuxCpuGovernorProvider(IFileSystem fileSystem)
             policies,
             availableGovernors,
             canSetGovernor,
-            []);
+            canSetGovernor ? [] : [ReadOnlyNote]);
     }
 
     private IEnumerable<string> CollectPolicyDirectories()
@@ -200,8 +211,20 @@ internal sealed class CpuGovernorWriter(
                 $"Supported CPU governors are {FormatSupportedGovernors(status.AvailableGovernors)}.");
         }
 
-        var writablePolicies = status.Policies
+        var candidatePolicies = status.Policies
             .Where(policy => policy.AvailableGovernors.Contains(governor, StringComparer.OrdinalIgnoreCase))
+            .ToArray();
+        if (candidatePolicies.Length == 0)
+        {
+            return new HardwareControlSetResult(
+                false,
+                "cpu-governor",
+                governor,
+                $"CPU governor '{governor}' is not reported as available for any readable policy.");
+        }
+
+        var writablePolicies = candidatePolicies
+            .Where(policy => fileSystem.IsWritable(policy.ScalingGovernorPath))
             .ToArray();
         if (writablePolicies.Length == 0)
         {
@@ -209,7 +232,7 @@ internal sealed class CpuGovernorWriter(
                 false,
                 "cpu-governor",
                 governor,
-                $"CPU governor '{governor}' is not reported as available for any readable policy.");
+                $"{LinuxCpuGovernorProvider.ReadOnlyNote} (0 of {candidatePolicies.Length} matching policies are writable).");
         }
 
         foreach (var policy in writablePolicies)

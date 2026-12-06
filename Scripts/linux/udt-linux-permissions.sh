@@ -34,6 +34,24 @@ for node in battery_conservation rapidcharge fan_maxspeed fan_fullspeed \
     fix "/sys/devices/platform/legion/$node"
 done
 
-fix /sys/firmware/acpi/platform_profile
+# power_supply percentage charge thresholds (machines whose firmware exposes
+# them instead of a binary conservation switch)
+for node in /sys/class/power_supply/BAT*/charge_control_start_threshold \
+            /sys/class/power_supply/BAT*/charge_control_end_threshold; do
+    fix "$node"
+done
+
+# ACPI platform_profile: the legacy firmware node and the platform-profile
+# class device published by newer kernels are the same power-mode switch.
+for node in /sys/firmware/acpi/platform_profile /sys/class/platform-profile/*/profile; do
+    fix "$node"
+done
+
+# CPU frequency governor (CLI cpu-governor control). Policies are registered by
+# the cpufreq driver at boot, before this script runs via the systemd unit.
+for node in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor \
+            /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+    fix "$node"
+done
 
 exit 0

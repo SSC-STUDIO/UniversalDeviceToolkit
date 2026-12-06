@@ -71,7 +71,7 @@ internal sealed class HardwareControlSurfaceReader(
                 .Select(option => new HardwareControlOption(option.Id, option.DisplayName, option.IsActive))
                 .ToArray(),
             profile.CanSetProfile
-                ? "Set through Linux powerprofilesctl or macOS pmset where available."
+                ? "Set through Linux powerprofilesctl, tuned-adm, or the ACPI platform_profile where available."
                 : FirstPresent(profile.Notes));
 
     private static HardwareControlDescriptor BuildCpuGovernorControl(CpuGovernorStatus governor) =>
@@ -186,9 +186,9 @@ internal sealed class HardwareControlSurfaceWriter(
 
         var result = ResolvePlatform() switch
         {
-            CrossPlatformControlPlatform.Linux => new LinuxPowerProfileProvider(commandRunner).SetProfile(value),
+            CrossPlatformControlPlatform.Linux => new LinuxPowerProfileProvider(commandRunner, fileSystem).SetProfile(value),
             CrossPlatformControlPlatform.MacOS => new MacPowerProfileProvider(commandRunner).SetProfile(value),
-            _ => new PowerProfileWriter(commandRunner).SetProfile(value)
+            _ => new PowerProfileWriter(commandRunner, fileSystem).SetProfile(value)
         };
         return new HardwareControlSetResult(result.Succeeded, "power-profile", result.ProfileId, result.Detail);
     }

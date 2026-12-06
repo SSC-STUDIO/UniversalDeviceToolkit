@@ -15,7 +15,11 @@ public sealed class CpuGovernorTests
             ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave schedutil\n",
             ["/sys/devices/system/cpu/cpufreq/policy1/scaling_governor"] = "schedutil\n",
             ["/sys/devices/system/cpu/cpufreq/policy1/scaling_available_governors"] = "performance powersave schedutil\n"
-        });
+        }, writable:
+        [
+            "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "/sys/devices/system/cpu/cpufreq/policy1/scaling_governor"
+        ]);
 
         var status = new LinuxCpuGovernorProvider(fileSystem).Read();
 
@@ -42,6 +46,24 @@ public sealed class CpuGovernorTests
     }
 
     [Fact]
+    public void LinuxProvider_WhenGovernorNodesAreReadOnly_ShouldReportNotSettableWithHint()
+    {
+        var fileSystem = new FakeFileSystem(new Dictionary<string, string>
+        {
+            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_governor"] = "powersave\n",
+            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave\n"
+        });
+
+        var status = new LinuxCpuGovernorProvider(fileSystem).Read();
+
+        status.Policies.Should().ContainSingle();
+        status.ActiveGovernor.Should().Be("powersave");
+        status.AvailableGovernors.Should().Contain(option => option.Id == "performance");
+        status.CanSetGovernor.Should().BeFalse();
+        status.Notes.Should().Contain(LinuxCpuGovernorProvider.ReadOnlyNote);
+    }
+
+    [Fact]
     public void LinuxProvider_ShouldFallbackToCpuDirectories()
     {
         var fileSystem = new FakeFileSystem(new Dictionary<string, string>
@@ -65,7 +87,11 @@ public sealed class CpuGovernorTests
             ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave schedutil\n",
             ["/sys/devices/system/cpu/cpufreq/policy1/scaling_governor"] = "powersave\n",
             ["/sys/devices/system/cpu/cpufreq/policy1/scaling_available_governors"] = "performance powersave schedutil\n"
-        });
+        }, writable:
+        [
+            "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor",
+            "/sys/devices/system/cpu/cpufreq/policy1/scaling_governor"
+        ]);
         var runner = new FakeCommandRunner(new Dictionary<string, CommandResult>
         {
             ["sh -c printf %s 'performance' > '/sys/devices/system/cpu/cpufreq/policy0/scaling_governor'"] = new(0, "", ""),
@@ -81,6 +107,23 @@ public sealed class CpuGovernorTests
             "sh -c printf %s 'performance' > '/sys/devices/system/cpu/cpufreq/policy0/scaling_governor'",
             "sh -c printf %s 'performance' > '/sys/devices/system/cpu/cpufreq/policy1/scaling_governor'"
         ], options => options.WithStrictOrdering());
+    }
+
+    [Fact]
+    public void Writer_WhenGovernorNodesAreReadOnly_ShouldFailWithPermissionHint()
+    {
+        var fileSystem = new FakeFileSystem(new Dictionary<string, string>
+        {
+            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_governor"] = "powersave\n",
+            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave\n"
+        });
+        var runner = new FakeCommandRunner(new Dictionary<string, CommandResult>());
+
+        var result = new CpuGovernorWriter(fileSystem, runner, CrossPlatformControlPlatform.Linux).SetGovernor("performance");
+
+        result.Succeeded.Should().BeFalse();
+        result.Detail.Should().Contain("Scripts/linux/udt-linux-permissions.sh");
+        runner.Commands.Should().BeEmpty();
     }
 
     [Fact]
@@ -100,7 +143,9 @@ public sealed class CpuGovernorTests
         runner.Commands.Should().BeEmpty();
     }
 
-    private sealed class FakeFileSystem(IReadOnlyDictionary<string, string> files) : IFileSystem
+    private sealed class FakeFileSystem(
+        IReadOnlyDictionary<string, string> files,
+        IReadOnlyCollection<string>? writable = null) : IFileSystem
     {
         public string ReadAllText(string path) => files.TryGetValue(path, out var value) ? value : string.Empty;
 
@@ -132,6 +177,8 @@ public sealed class CpuGovernorTests
             files.Keys.Any(file => file.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal));
 
         public string GetFileName(string path) => path.TrimEnd('/').Split('/').Last();
+
+        public bool IsWritable(string path) => writable is not null && writable.Contains(path);
     }
 
     private sealed class FakeCommandRunner(IReadOnlyDictionary<string, CommandResult> results) : ICommandResultRunner

@@ -255,20 +255,33 @@ internal sealed record DoctorReport(
     {
         if (governor.Policies.Length > 0 && !string.IsNullOrWhiteSpace(governor.ActiveGovernor))
         {
-            var writable = governor.CanSetGovernor ? "settable" : "read-only";
+            if (governor.CanSetGovernor)
+            {
+                return new DoctorCheck(
+                    "CPU governor",
+                    DoctorCheckStatus.Pass,
+                    $"{governor.ActiveGovernor} across {governor.Policies.Length} policies from {governor.Source}; settable.",
+                    () => CrossPlatformStrings.Format(
+                        "Doctor_Detail_GovernorAvailable",
+                        "{0} across {1} policies from {2}; {3}.",
+                        governor.ActiveGovernor,
+                        governor.Policies.Length,
+                        governor.Source,
+                        CrossPlatformStrings.Get("Doctor_Value_Settable", "settable")));
+            }
+
+            // Readable but root-owned nodes: report the state as a warning with
+            // the permission-helper hint so the fix is actionable.
             return new DoctorCheck(
                 "CPU governor",
-                DoctorCheckStatus.Pass,
-                $"{governor.ActiveGovernor} across {governor.Policies.Length} policies from {governor.Source}; {writable}.",
+                DoctorCheckStatus.Warn,
+                $"{governor.ActiveGovernor} across {governor.Policies.Length} policies from {governor.Source}; read-only. Run Scripts/linux/udt-linux-permissions.sh as root (video group) to enable changes.",
                 () => CrossPlatformStrings.Format(
-                    "Doctor_Detail_GovernorAvailable",
-                    "{0} across {1} policies from {2}; {3}.",
+                    "Doctor_Detail_GovernorReadOnly",
+                    "{0} across {1} policies from {2}; read-only. Run Scripts/linux/udt-linux-permissions.sh as root (video group) to enable changes.",
                     governor.ActiveGovernor,
                     governor.Policies.Length,
-                    governor.Source,
-                    CrossPlatformStrings.Get(
-                        governor.CanSetGovernor ? "Doctor_Value_Settable" : "Doctor_Value_ReadOnly",
-                        writable)));
+                    governor.Source));
         }
 
         var note = governor.Notes.FirstOrDefault(note => !string.IsNullOrWhiteSpace(note));

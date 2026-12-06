@@ -39,6 +39,35 @@ public sealed class DoctorReportTests
     }
 
     [Fact]
+    public void Create_WhenCpuGovernorNodesAreReadOnly_ShouldWarnWithPermissionHint()
+    {
+        var status = CreateStatus(
+            new HardwareIdentity("Framework Computer Inc.", "Framework Laptop 16 A8", "Framework Laptop 16", "SERIAL", "test"),
+            SystemTelemetry.Unknown("test", "telemetry unavailable"),
+            PowerStatus.Unknown("test", "power unavailable"),
+            PowerProfileStatus.Unknown("test", "profile unavailable"),
+            new CpuGovernorStatus(
+                "linux-cpufreq",
+                "powersave",
+                [new CpuGovernorPolicy("policy0", "powersave", ["performance", "powersave"], "/sys/devices/system/cpu/cpufreq/policy0/scaling_governor", "linux-cpufreq")],
+                [new CpuGovernorOption("powersave", "Power save", true)],
+                false,
+                [LinuxCpuGovernorProvider.ReadOnlyNote]),
+            BatteryChargeLimitStatus.Unknown("test", "charge limit unavailable"),
+            DisplayBrightnessStatus.Unknown("test", "brightness unavailable"),
+            HardwareControlSurface.Unknown("test", "controls unavailable"),
+            new CrossPlatformDeviceSupportEvaluator().Evaluate(HardwareIdentity.Unknown("test"), isWindows: false),
+            "Basic cross-platform diagnostics are available; vendor-specific hardware control is not enabled on this platform.");
+
+        var report = DoctorReport.Create(status);
+
+        report.Checks.Should().Contain(check =>
+            check.Name == "CPU governor" &&
+            check.Status == DoctorCheckStatus.Warn &&
+            check.Detail.Contains("Scripts/linux/udt-linux-permissions.sh", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Create_WhenIdentityAndTelemetryAreMissing_ShouldWarn()
     {
         var status = CreateStatus(

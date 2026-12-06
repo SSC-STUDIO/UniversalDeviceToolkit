@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
 internal sealed record HardwareIdentity(
@@ -126,6 +127,12 @@ internal interface IFileSystem
     bool DirectoryExists(string path);
 
     string GetFileName(string path);
+
+    /// <summary>
+    /// True when the current process can write <paramref name="path"/>. Reported
+    /// for control-surface metadata only; no data is written by the probe.
+    /// </summary>
+    bool IsWritable(string path);
 }
 
 internal sealed class PhysicalFileSystem : IFileSystem
@@ -179,6 +186,37 @@ internal sealed class PhysicalFileSystem : IFileSystem
     }
 
     public string GetFileName(string path) => Path.GetFileName(path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+
+    public bool IsWritable(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || !OperatingSystem.IsLinux())
+            return false;
+
+        // access(2) answers the effective-UID permission question for the
+        // desktop user (e.g. a root:video 0664 sysfs node is writable when the
+        // user is in the video group) without opening the attribute for write.
+        return UnixFileAccess.IsWritable(path);
+    }
+}
+
+internal static class UnixFileAccess
+{
+    private const int WriteAccess = 2;
+
+    [DllImport("libc", EntryPoint = "access", SetLastError = true)]
+    private static extern int Access([MarshalAs(UnmanagedType.LPUTF8Str)] string path, int mode);
+
+    public static bool IsWritable(string path)
+    {
+        try
+        {
+            return Access(path, WriteAccess) == 0;
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or MarshalDirectiveException)
+        {
+            return false;
+        }
+    }
 }
 
 internal interface ICommandRunner

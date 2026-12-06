@@ -1,4 +1,5 @@
 using UniversalDeviceToolkit.Abstractions.Platform;
+using UniversalDeviceToolkit.Platform.Linux.Hardware;
 
 namespace UniversalDeviceToolkit.Platform.Linux;
 
@@ -8,11 +9,22 @@ namespace UniversalDeviceToolkit.Platform.Linux;
 /// </summary>
 public sealed class LinuxPlatformServices : IPlatformServices
 {
-    private readonly IPlatformProbe _probe;
+    private const string PowerProfilesCtlPath = "/usr/bin/powerprofilesctl";
+    private const string TunedAdmPath = "/usr/sbin/tuned-adm";
+    private const string ClassProfileFileName = "profile";
+    private const string ClassDeviceNamePrefix = "platform-profile";
 
-    public LinuxPlatformServices(IPlatformProbe? probe = null)
+    private readonly IPlatformProbe _probe;
+    private readonly IPlatformCommandRunner _commandRunner;
+    private readonly Lazy<bool> _powerProfilesCtlUsable;
+    private readonly Lazy<bool> _tunedAdmUsable;
+
+    public LinuxPlatformServices(IPlatformProbe? probe = null, IPlatformCommandRunner? commandRunner = null)
     {
         _probe = probe ?? new PhysicalPlatformProbe();
+        _commandRunner = commandRunner ?? new ProcessPlatformCommandRunner();
+        _powerProfilesCtlUsable = new Lazy<bool>(() => ProbeCommand(PowerProfilesCtlPath, "get"));
+        _tunedAdmUsable = new Lazy<bool>(() => ProbeCommand(TunedAdmPath, "active"));
     }
 
     /// <inheritdoc />
@@ -56,11 +68,37 @@ public sealed class LinuxPlatformServices : IPlatformServices
         _probe.FileExists("/usr/bin/xrandr");
 
     /// <inheritdoc />
+    /// <remarks>
+    /// The ACPI <c>platform_profile</c> sysfs interface needs no userspace
+    /// daemon and is what the Host/CLI actually drive, so its presence alone is
+    /// enough. A shipped <c>powerprofilesctl</c> binary is not proof the daemon
+    /// works (missing Python bindings, stopped service): the daemon backends are
+    /// probed once before they are trusted, and a broken binary does not count
+    /// as support.
+    /// </remarks>
     public bool SupportsPowerProfile =>
-        _probe.FileExists("/usr/bin/powerprofilesctl") || _probe.FileExists("/usr/sbin/tuned-adm");
+        HasAcpiPlatformProfile() ||
+        (_probe.FileExists(PowerProfilesCtlPath) && _powerProfilesCtlUsable.Value) ||
+        (_probe.FileExists(TunedAdmPath) && _tunedAdmUsable.Value);
 
     /// <inheritdoc />
     public bool SupportsSystemTelemetry => true;
+
+    private bool HasAcpiPlatformProfile() =>
+        _probe.FileExists(LinuxPlatformProfile.ProfilePath) ||
+        _probe.EnumerateDirectories(LinuxPlatformProfile.ClassRoot).Any(directory =>
+        {
+            var name = Path.GetFileName(directory.TrimEnd('/'));
+            return name is not null &&
+                   name.StartsWith(ClassDeviceNamePrefix, StringComparison.OrdinalIgnoreCase) &&
+                   _probe.FileExists($"{directory.TrimEnd('/')}/{ClassProfileFileName}");
+        });
+
+    private bool ProbeCommand(string executable, params string[] arguments)
+    {
+        var result = _commandRunner.Run(executable, arguments);
+        return result.Succeeded && !string.IsNullOrWhiteSpace(result.StandardOutput);
+    }
 
     private bool HasDrmGpu()
     {

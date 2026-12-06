@@ -95,6 +95,7 @@ public sealed class HardwareIdentityProviderTests
             files.Keys.Any(file => file.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal));
 
         public string GetFileName(string path) => path.TrimEnd('/', '\\').Split('/', '\\').Last();
+        public bool IsWritable(string path) => false;
     }
 
     private sealed class FakeCommandRunner(IReadOnlyDictionary<string, string> outputs) : ICommandRunner

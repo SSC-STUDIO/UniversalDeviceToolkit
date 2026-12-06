@@ -59,7 +59,7 @@ public sealed class HardwareControlSurfaceTests
                 new HardwareControlOption("balanced", "Balanced", true),
                 new HardwareControlOption("performance", "Performance", false)
             ],
-            "Set through Linux powerprofilesctl or macOS pmset where available."));
+            "Set through Linux powerprofilesctl, tuned-adm, or the ACPI platform_profile where available."));
         surface.Controls.Should().Contain(control =>
             control.Id == "cpu-governor" &&
             control.IsAvailable &&
@@ -106,11 +106,13 @@ public sealed class HardwareControlSurfaceTests
     [Fact]
     public void Writer_WhenControlIsCpuGovernor_ShouldDelegateToCpuGovernorWriter()
     {
-        var fileSystem = new FakeFileSystem(new Dictionary<string, string>
-        {
-            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_governor"] = "powersave\n",
-            ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave\n"
-        });
+        var fileSystem = new FakeFileSystem(
+            new Dictionary<string, string>
+            {
+                ["/sys/devices/system/cpu/cpufreq/policy0/scaling_governor"] = "powersave\n",
+                ["/sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors"] = "performance powersave\n"
+            },
+            writable: ["/sys/devices/system/cpu/cpufreq/policy0/scaling_governor"]);
         var runner = new FakeCommandRunner(new Dictionary<string, CommandResult>
         {
             ["sh -c printf %s 'performance' > '/sys/devices/system/cpu/cpufreq/policy0/scaling_governor'"] = new(0, "", "")
@@ -130,6 +132,7 @@ public sealed class HardwareControlSurfaceTests
         var fileSystem = new FakeFileSystem(new Dictionary<string, string>());
         var runner = new FakeCommandRunner(new Dictionary<string, CommandResult>
         {
+            ["powerprofilesctl get"] = new(0, "balanced\n", ""),
             ["powerprofilesctl set performance"] = new(0, "", "")
         });
 
@@ -138,7 +141,7 @@ public sealed class HardwareControlSurfaceTests
         result.Succeeded.Should().BeTrue();
         result.ControlId.Should().Be("power-profile");
         result.Value.Should().Be("performance");
-        runner.Commands.Should().ContainSingle().Which.Should().Be("powerprofilesctl set performance");
+        runner.Commands.Should().Equal("powerprofilesctl get", "powerprofilesctl set performance");
     }
 
     [Fact]
@@ -153,7 +156,9 @@ public sealed class HardwareControlSurfaceTests
         runner.Commands.Should().BeEmpty();
     }
 
-    private sealed class FakeFileSystem(IReadOnlyDictionary<string, string> files) : IFileSystem
+    private sealed class FakeFileSystem(
+        IReadOnlyDictionary<string, string> files,
+        IReadOnlyCollection<string>? writable = null) : IFileSystem
     {
         public string ReadAllText(string path) => files.TryGetValue(path, out var value) ? value : string.Empty;
 
@@ -175,6 +180,7 @@ public sealed class HardwareControlSurfaceTests
             files.Keys.Any(file => file.StartsWith(path.TrimEnd('/') + "/", StringComparison.Ordinal));
 
         public string GetFileName(string path) => path.TrimEnd('/').Split('/').Last();
+        public bool IsWritable(string path) => writable is not null && writable.Contains(path);
     }
 
     private sealed class FakeCommandRunner(IReadOnlyDictionary<string, CommandResult> results) : ICommandResultRunner

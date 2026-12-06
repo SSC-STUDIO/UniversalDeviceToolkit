@@ -17,7 +17,8 @@ public sealed class PlatformCapabilityTests
                 "/usr/bin/nvidia-smi",
                 "/usr/bin/powerprofilesctl",
                 "/usr/bin/xrandr",
-                "/sys/class/hwmon/hwmon0/pwm1"
+                "/sys/class/hwmon/hwmon0/pwm1",
+                "/sys/firmware/acpi/platform_profile"
             },
             directories:
             new HashSet<string>
@@ -30,7 +31,7 @@ public sealed class PlatformCapabilityTests
                 "/sys/class/power_supply/BAT0"
             });
 
-        var services = new LinuxPlatformServices(probe);
+        var services = new LinuxPlatformServices(probe, new FakePlatformCommandRunner());
 
         Assert.True(services.SupportsGpuManagement);
         Assert.True(services.SupportsFanControl);
@@ -39,6 +40,57 @@ public sealed class PlatformCapabilityTests
         Assert.True(services.SupportsDisplayControl);
         Assert.True(services.SupportsPowerProfile);
         Assert.True(services.SupportsSystemTelemetry);
+    }
+
+    [Fact]
+    public void LinuxPowerProfile_ShouldBeDetectedFromAcpiWithoutRunningDaemonProbes()
+    {
+        var probe = new FakePlatformProbe(
+            files: new HashSet<string> { "/sys/firmware/acpi/platform_profile" },
+            directories: new HashSet<string>());
+        var commandRunner = new FakePlatformCommandRunner();
+
+        Assert.True(new LinuxPlatformServices(probe, commandRunner).SupportsPowerProfile);
+        Assert.Empty(commandRunner.Commands);
+    }
+
+    [Fact]
+    public void LinuxPowerProfile_ShouldDetectPlatformProfileClassDevice()
+    {
+        var probe = new FakePlatformProbe(
+            files: new HashSet<string> { "/sys/class/platform-profile/platform-profile-0/profile" },
+            directories: new HashSet<string> { "/sys/class/platform-profile", "/sys/class/platform-profile/platform-profile-0" });
+
+        Assert.True(new LinuxPlatformServices(probe, new FakePlatformCommandRunner()).SupportsPowerProfile);
+    }
+
+    [Fact]
+    public void LinuxPowerProfile_ShouldNotTrustAnInstalledButBrokenPowerprofilesctl()
+    {
+        var probe = new FakePlatformProbe(
+            files: new HashSet<string> { "/usr/bin/powerprofilesctl" },
+            directories: new HashSet<string>());
+        var brokenRunner = new FakePlatformCommandRunner(new PlatformCommandResult(
+            1,
+            string.Empty,
+            "ModuleNotFoundError: No module named 'gi'"));
+        var services = new LinuxPlatformServices(probe, brokenRunner);
+
+        Assert.False(services.SupportsPowerProfile);
+        Assert.Equal(["/usr/bin/powerprofilesctl get"], brokenRunner.Commands);
+    }
+
+    [Fact]
+    public void LinuxPowerProfile_ShouldDetectAWorkingPowerprofilesctlByProbingIt()
+    {
+        var probe = new FakePlatformProbe(
+            files: new HashSet<string> { "/usr/bin/powerprofilesctl" },
+            directories: new HashSet<string>());
+        var workingRunner = new FakePlatformCommandRunner(new PlatformCommandResult(0, "balanced\n", ""));
+        var services = new LinuxPlatformServices(probe, workingRunner);
+
+        Assert.True(services.SupportsPowerProfile);
+        Assert.Equal(["/usr/bin/powerprofilesctl get"], workingRunner.Commands);
     }
 
     [Fact]
@@ -100,6 +152,18 @@ public sealed class PlatformCapabilityTests
         Assert.False(services.SupportsDisplayControl);
         Assert.False(services.SupportsPowerProfile);
         Assert.False(services.SupportsSystemTelemetry);
+    }
+
+    private sealed class FakePlatformCommandRunner(
+        PlatformCommandResult? result = null) : IPlatformCommandRunner
+    {
+        public List<string> Commands { get; } = [];
+
+        public PlatformCommandResult Run(string fileName, params string[] arguments)
+        {
+            Commands.Add(string.Join(' ', new[] { fileName }.Concat(arguments)));
+            return result ?? new PlatformCommandResult(-1, string.Empty, "not found");
+        }
     }
 
     private sealed class FakePlatformProbe(

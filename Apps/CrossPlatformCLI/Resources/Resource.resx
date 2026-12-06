@@ -149,10 +149,11 @@
   <data name="Capability_HardwareIdentity_Detail"><value>Reads Linux DMI or macOS system profiler identity when available; avoids privileged hardware writes.</value></data>
   <data name="Capability_ReadOnlyTelemetry_Detail"><value>Reads Linux procfs/sysfs or macOS sysctl CPU, memory, frequency, and safe temperature/fan telemetry where available.</value></data>
   <data name="Capability_PowerDiagnostics_Detail"><value>Reads Linux power_supply or macOS pmset battery and external power status without changing hardware state.</value></data>
-  <data name="Capability_PlatformPowerProfiles_Linux_Detail"><value>Can inspect and set Linux power-profiles-daemon profiles through powerprofilesctl.</value></data>
+  <data name="Capability_PlatformPowerProfiles_Linux_Detail"><value>Can inspect and set Linux platform profiles through power-profiles-daemon, tuned, or the ACPI platform_profile sysfs interface.</value></data>
   <data name="Capability_PlatformPowerProfiles_Mac_Detail"><value>Can inspect and set macOS low power mode through pmset.</value></data>
   <data name="Capability_PlatformPowerProfiles_Windows_Detail"><value>Use the Windows desktop app for Windows power mode and Lenovo thermal mode integration.</value></data>
   <data name="Capability_CpuGovernor_Linux_Detail"><value>Can inspect and set Linux CPU frequency governors through /sys/devices/system/cpu.</value></data>
+  <data name="Capability_CpuGovernor_Linux_ReadOnly_Detail"><value>Can inspect Linux CPU frequency governors through /sys/devices/system/cpu; setting them requires the sysfs permission helper (Scripts/linux/udt-linux-permissions.sh).</value></data>
   <data name="Capability_CpuGovernor_Other_Detail"><value>Linux CPU governor control is not available on this platform.</value></data>
   <data name="Capability_BatteryChargeLimit_Linux_Detail"><value>Can inspect and set Linux battery charge thresholds through /sys/class/power_supply.</value></data>
   <data name="Capability_BatteryChargeLimit_Other_Detail"><value>Linux battery charge threshold control is not available on this platform.</value></data>
@@ -201,6 +202,7 @@
   <data name="Doctor_Value_ReadOnly"><value>read-only</value></data>
   <data name="Doctor_Detail_NoPowerProfile"><value>No platform power profile was available from {0}.</value></data>
   <data name="Doctor_Detail_GovernorAvailable"><value>{0} across {1} policies from {2}; {3}.</value></data>
+  <data name="Doctor_Detail_GovernorReadOnly"><value>{0} across {1} policies from {2}; read-only. Run Scripts/linux/udt-linux-permissions.sh as root (video group) to enable changes.</value></data>
   <data name="Doctor_Detail_NoGovernor"><value>No CPU governor provider was available from {0}.</value></data>
   <data name="Doctor_Detail_ChargeLimitAvailable"><value>{0} ends charging at {1}% from {2}.</value></data>
   <data name="Doctor_Detail_NoChargeLimit"><value>No battery charge limit provider was available from {0}.</value></data>
