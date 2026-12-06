@@ -67,13 +67,18 @@
           Condition="'$(RuntimeIdentifier)' != '' and '$(IsUdtShippingApp)' == 'true' and '$(Configuration)' == 'Release' and '$(PublishDir)' != ''">
     <PropertyGroup>
       <_UdtPruneScript>$(MSBuildThisFileDirectory)Scripts\Prune-ShippingFootprint.ps1</_UdtPruneScript>
-      <_UdtPowerShellExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">powershell</_UdtPowerShellExecutable>
-      <_UdtPowerShellExecutable Condition="!$([MSBuild]::IsOSPlatform('Windows'))">pwsh</_UdtPowerShellExecutable>
-      <!-- Trim trailing slash so PowerShell does not swallow the closing quote. -->
+      <_UdtPruneShellScript>$(MSBuildThisFileDirectory)Scripts/prune-shipping-footprint.sh</_UdtPruneShellScript>
+      <!-- Trim trailing slash so the argument does not swallow the closing quote. -->
       <_UdtPublishDirFull>$([System.String]::Copy($([System.IO.Path]::GetFullPath('$(PublishDir)'))).TrimEnd('\'))</_UdtPublishDirFull>
     </PropertyGroup>
     <Exec
-      Condition="Exists('$(_UdtPruneScript)') and Exists('$(_UdtPublishDirFull)')"
-      Command="$(_UdtPowerShellExecutable) -NoProfile -ExecutionPolicy Bypass -File &quot;$(_UdtPruneScript)&quot; -PayloadPath &quot;$(_UdtPublishDirFull)&quot; -RuntimeIdentifier &quot;$(RuntimeIdentifier)&quot; -AllowedCultures &quot;$(UdtSatelliteResourceLanguages)&quot;" />
+      Condition="$([MSBuild]::IsOSPlatform('Windows')) and Exists('$(_UdtPruneScript)') and Exists('$(_UdtPublishDirFull)')"
+      Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(_UdtPruneScript)&quot; -PayloadPath &quot;$(_UdtPublishDirFull)&quot; -RuntimeIdentifier &quot;$(RuntimeIdentifier)&quot; -AllowedCultures &quot;$(UdtSatelliteResourceLanguages)&quot;" />
+    <!-- Linux/macOS build hosts often have no PowerShell. The shell wrapper uses
+         pwsh when present and otherwise mirrors the same prune rules so
+         `bash build.sh host` and the packaging footprint audit stay in sync. -->
+    <Exec
+      Condition="!$([MSBuild]::IsOSPlatform('Windows')) and Exists('$(_UdtPruneShellScript)') and Exists('$(_UdtPublishDirFull)')"
+      Command="bash &quot;$(_UdtPruneShellScript)&quot; -PayloadPath &quot;$(_UdtPublishDirFull)&quot; -RuntimeIdentifier &quot;$(RuntimeIdentifier)&quot; -AllowedCultures &quot;$(UdtSatelliteResourceLanguages)&quot;" />
   </Target>
 </Project>
