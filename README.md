@@ -230,6 +230,20 @@ Hardware-control matching is driven by `Libraries/Device/DeviceSupport/LenovoDev
 
 If UDT starts in basic mode, it is doing that intentionally to avoid showing unsupported hardware controls. Do not expect Vantage-class hardware control there. Logs and device-pack data for a tested provider are the path to broader hardware support.
 
+### Tested by real users
+
+Field reports from GitHub Issues, along with the release that contains the fix (checked against the issue thread and the commit/release history on 2026-12-06). They are real-world evidence, not a guarantee that every unit of a model line exposes the same controls.
+
+| Issue | Machine (OS / UDT) | Reported | Status |
+|---|---|---|---|
+| [#27](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/27) | Legion R9000 2023 / Windows 11 / v4.1.0 | CPU and GPU power readings missing; Console/Automation switching took seconds; startup crash | Fixed in v5.0.0 (commit `8dec5db`), issue closed 2026-06-22 |
+| [#28](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/28) | Legion Y7000P 2020H / Windows 11 / v4.2.1 | Saved Actions scripts deleted on launch; System Optimization items could not be unchecked | Fixed in v5.0.0 (commit `8dec5db`), issue closed 2026-06-22 |
+| [#157](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/157) | Legion Y9000P IRX11 / Windows 11 / v4.2.1 | Console custom layout was not persisted to `dashboard.json` | Fixed in v5.0.0 (commit `6ceaa0fd`), issue closed 2026-07-05 |
+| [#165](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/165) | Legion R9000P ARX8 / Windows 11 25H2 / v5.0.1 | Windows Optimization actions could not be reverted after restart | Fixed in v6.0.0 (persistent snapshot and rollback), issue closed 2026-08-21 |
+| [#201](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/201) | Legion R9000P 2021 / Windows 11 25H2 | CPU/GPU temperature and fan readings missing without elevation | Addressed in v6.1.2 (elevation prompt, nvidia-smi fallback); user has not reconfirmed |
+
+Issue #28 was filed by the maintainer on behalf of the reporting user (Aoongu); the other reports were filed by the users themselves. To add your machine, open an issue with the full model name, Windows version and the control you tried: [Issues](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues).
+
 ### Linux (experimental) and macOS (paused)
 
 UDT is a **Windows-first** product. Official GitHub Releases use the WebView2

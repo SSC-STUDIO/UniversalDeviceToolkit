@@ -218,6 +218,20 @@ UDT 通过目录化设备支持识别机型：受支持的联想游戏/创作本
 
 若 UDT 以基础模式启动，属于有意隐藏不支持的硬件控制。不要指望那里有 Vantage 级硬件能力。可测 provider 的日志与 device-pack 数据才是扩大硬件支持的路径。
 
+### 真实用户反馈
+
+以下为 GitHub Issues 中的真实用户报告，以及确认包含修复的版本（2026-12-06 对照 issue 讨论与提交/发布记录核实）。这些是现场证据，不代表同型号每一台机器都暴露相同的硬件项。
+
+| Issue | 机型（系统 / UDT 版本） | 报告问题 | 状态 |
+|---|---|---|---|
+| [#27](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/27) | 拯救者 R9000 2023 / Windows 11 / v4.1.0 | CPU 与 GPU 功耗读不到；控制台与自动化切换要等数秒；启动崩溃 | v5.0.0 已修复（提交 `8dec5db`），issue 于 2026-06-22 关闭 |
+| [#28](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/28) | 拯救者 Y7000P 2020H / Windows 11 / v4.2.1 | 已保存的自动化脚本启动后被删除；系统优化项取消勾选后自动恢复 | v5.0.0 已修复（提交 `8dec5db`），issue 于 2026-06-22 关闭 |
+| [#157](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/157) | 拯救者 Y9000P IRX11 / Windows 11 / v4.2.1 | 控制台自定义布局没有写入 `dashboard.json`，重启后恢复默认 | v5.0.0 已修复（提交 `6ceaa0fd`），issue 于 2026-07-05 关闭 |
+| [#165](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/165) | 拯救者 R9000P ARX8 / Windows 11 25H2 / v5.0.1 | 系统优化操作在重启后无法回滚 | v6.0.0 已修复（持久化快照与回滚），issue 于 2026-08-21 关闭 |
+| [#201](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues/201) | 拯救者 R9000P 2021 / Windows 11 25H2 | 无管理员权限时 CPU/GPU 温度与风扇读不到 | v6.1.2 已处理（提权提示、nvidia-smi 回退），用户尚未复测确认 |
+
+其中 #28 是维护者代用户 Aoongu 记录的，其余为报告者本人提交。想把自己的机型加进这张表，请在 Issues 里附完整机型、Windows 版本与想用的功能：[Issues](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/issues)。
+
 ### Linux（实验）与 macOS（暂停）
 
 UDT 正式产品以 **Windows 为先**。默认交付 WebView2 安装包与便携包，Full/Online 名称为兼容别名；6.1.4 起另提供 Electron 兼容安装包，均内嵌自包含 win-x64 Host（`Release.yml`）。
