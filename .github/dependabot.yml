@@ -9,6 +9,12 @@ updates:
       timezone: "Asia/Shanghai"
     open-pull-requests-limit: 3
     ignore:
+      # .NET 11 packages are not compatible with the .NET 10 target frameworks;
+      # revisit when the solution moves to .NET 11.
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "ManagedNativeWifi"
       - dependency-name: "Microsoft.Windows.CsWin32"
       - dependency-name: "System.CommandLine"
