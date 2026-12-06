@@ -1,7 +1,6 @@
 name: Package Footprint
 
 on:
-  workflow_dispatch:
   push:
     branches: [ master ]
     paths:
