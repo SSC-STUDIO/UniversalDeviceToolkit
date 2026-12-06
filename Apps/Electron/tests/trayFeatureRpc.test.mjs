@@ -4,6 +4,11 @@ import test from 'node:test'
 
 const traySource = readFileSync(new URL('../src/main/tray.ts', import.meta.url), 'utf8')
 
+test('tray battery badge uses the registered sensors RPC', () => {
+  assert.match(traySource, /'sensors\.getSnapshot'/)
+  assert.doesNotMatch(traySource, /invokeHost\?\('sensors\.get'/)
+})
+
 test('tray power mode uses the Host feature.* RPC surface', () => {
   // The Host registers feature.getSupported / feature.getState / feature.getStates
   // / feature.setState; the tray once called a parallel features.* surface that

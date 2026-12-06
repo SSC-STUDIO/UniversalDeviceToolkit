@@ -211,7 +211,7 @@ async function readPowerModeState(): Promise<{ current: string; states: string[]
 async function readBatteryBadge(): Promise<string | undefined> {
   if (!invokeHost) return undefined
   try {
-    const sensors = (await invokeHost('sensors.get', {})) as { battery?: { chargeLevel?: number } } | null
+    const sensors = (await invokeHost('sensors.getSnapshot', {})) as { battery?: { chargeLevel?: number } } | null
     const charge = sensors?.battery?.chargeLevel
     if (charge != null && Number.isFinite(charge) && charge >= 0) {
       return `${Math.round(charge)}%`
