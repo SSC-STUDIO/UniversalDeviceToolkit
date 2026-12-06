@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+# Installer: UniversalDeviceToolkitWebView2Setup-6.1.6.exe
+# Source: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/tag/v6.1.6
+# SHA256 source: UniversalDeviceToolkit_v6.1.6_SHA256.txt (attached to the same release).
+# The WebView2Setup, Full_Setup and Online_Setup assets are byte-identical copies
+# of the same electron-builder NSIS installer (SHA256 e6140827... on all three).
+
+PackageIdentifier: SSC-STUDIO.UniversalDeviceToolkit
+PackageVersion: 6.1.6
+Platform:
+- Windows.Desktop
+MinimumOSVersion: 10.0.0.0
+InstallerType: nsis
+Scope: machine
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Silent: /S
+  SilentWithProgress: /S
+UpgradeBehavior: install
+ReleaseDate: 2026-11-01
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/download/v6.1.6/UniversalDeviceToolkitWebView2Setup-6.1.6.exe
+  InstallerSha256: E6140827C4DA490F51DB6E027CB5AF6A8707E905BA8E465AF2EA822B177E4D09
+ManifestType: installer
+ManifestVersion: 1.10.0
