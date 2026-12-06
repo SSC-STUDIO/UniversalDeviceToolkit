@@ -27,7 +27,7 @@ public sealed class TrayMenuTests
 
         Assert.Equal(new[] { "nav:/dashboard", "open", "close" }, items.Where(item => item.Command != null).Select(item => item.Command));
         Assert.DoesNotContain("automation.getState", calls);
-        Assert.DoesNotContain("features.get", calls);
+        Assert.DoesNotContain("feature.getState", calls);
     }
 
     [Fact]
@@ -35,10 +35,10 @@ public sealed class TrayMenuTests
     {
         var menu = new TrayMenu((method, _, _) => Task.FromResult(method switch
         {
-            "features.isSupported" => Json(new { value = true }),
-            "features.get" => Json(new { value = "Balance" }),
-            "features.getAllStates" => Json(new { value = new[] { "Quiet", "Balance", "GodMode" } }),
-            "sensors.get" => Json(new { battery = new { chargeLevel = 0 } }),
+            "feature.getSupported" => Json(new { supported = true }),
+            "feature.getState" => Json(new { state = "Balance" }),
+            "feature.getStates" => Json(new { states = new[] { "Quiet", "Balance", "GodMode" } }),
+            "sensors.getSnapshot" => Json(new { battery = new { chargeLevel = 0 } }),
             "automation.getState" => Json(new { pipelines = new object[]
             {
                 new { id = "first", name = "First", trigger = (object?)null },
@@ -99,8 +99,8 @@ public sealed class TrayMenuTests
 
         Assert.Equal(new string?[] { "/keyboard", null }, opened);
         Assert.Equal(1, quit);
-        Assert.Equal("features.set", calls[0].Method);
-        Assert.Equal("GodMode", calls[0].Parameters.GetProperty("value").GetString());
+        Assert.Equal("feature.setState", calls[0].Method);
+        Assert.Equal("GodMode", calls[0].Parameters.GetProperty("state").GetString());
         Assert.Equal("powerMode", calls[0].Parameters.GetProperty("feature").GetString());
         Assert.Equal("automation.runNow", calls[1].Method);
         Assert.Equal("custom-id", calls[1].Parameters.GetProperty("pipelineId").GetString());

@@ -27,9 +27,9 @@ internal sealed class TrayMenu(
         var requests = await Task.WhenAll(
             QueryAsync("settings.get", new { scope = "application" }, cancellationToken),
             QueryAsync("host.getCapabilities", null, cancellationToken),
-            QueryAsync("features.isSupported", new { feature = "powerMode" }, cancellationToken),
+            QueryAsync("feature.getSupported", new { feature = "powerMode" }, cancellationToken),
             IsEnabled(features, "automation") ? QueryAsync("automation.getState", null, cancellationToken) : Task.FromResult(default(JsonElement)),
-            QueryAsync("sensors.get", null, cancellationToken));
+            QueryAsync("sensors.getSnapshot", null, cancellationToken));
         var application = Property(requests[0], "value");
         var visibility = Property(application, "navigationItemsVisibility");
         if (visibility.ValueKind != JsonValueKind.Object) visibility = Property(application, "NavigationItemsVisibility");
@@ -39,13 +39,15 @@ internal sealed class TrayMenu(
             ? $" ({Math.Round(percent)}%)" : "";
         var entries = new List<TrayMenuEntry> { new("Universal Device Toolkit" + badge, Enabled: false) };
 
-        if (Property(requests[2], "value").ValueKind == JsonValueKind.True)
+        if (Property(requests[2], "supported").ValueKind == JsonValueKind.True)
         {
+            // The Host registers one feature surface for every platform:
+            // feature.getSupported/getState/getStates/setState (singular).
             var power = await Task.WhenAll(
-                QueryAsync("features.get", new { feature = "powerMode" }, cancellationToken),
-                QueryAsync("features.getAllStates", new { feature = "powerMode" }, cancellationToken));
-            var current = Text(Property(power[0], "value"));
-            var states = Property(power[1], "value");
+                QueryAsync("feature.getState", new { feature = "powerMode" }, cancellationToken),
+                QueryAsync("feature.getStates", new { feature = "powerMode" }, cancellationToken));
+            var current = Text(Property(power[0], "state"));
+            var states = Property(power[1], "states");
             if (states.ValueKind == JsonValueKind.Array)
             {
                 var choices = states.EnumerateArray().Where(state => state.ValueKind == JsonValueKind.String)
@@ -97,7 +99,7 @@ internal sealed class TrayMenu(
         else if (command.StartsWith("run:", StringComparison.Ordinal) && command.Length > 4)
             await invoke("automation.runNow", new { pipelineId = command[4..] }, cancellationToken);
         else if (command.StartsWith("powerMode:", StringComparison.Ordinal) && command.Length > 10)
-            await invoke("features.set", new { feature = "powerMode", value = command[10..] }, cancellationToken);
+            await invoke("feature.setState", new { feature = "powerMode", state = command[10..] }, cancellationToken);
         else throw new ArgumentException("Unknown tray command.", nameof(command));
     }
 
