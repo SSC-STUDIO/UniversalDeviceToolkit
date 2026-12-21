@@ -4,7 +4,7 @@ Maintainer-side manifest set for `SSC-STUDIO.UniversalDeviceToolkit`. The canoni
 
 Universal Device Toolkit 6.x uses a new winget identity. Pre-6.x `SSC-STUDIO.LenovoLegionToolkit` manifests were removed from the tree and live only in git history; they are not active release templates.
 
-## Current checked-in manifest (v6.1.6)
+## Current checked-in manifest (v6.1.7)
 
 | File | Manifest type |
 |---|---|
@@ -12,14 +12,14 @@ Universal Device Toolkit 6.x uses a new winget identity. Pre-6.x `SSC-STUDIO.Len
 | `SSC-STUDIO.UniversalDeviceToolkit.installer.yaml` | installer |
 | `SSC-STUDIO.UniversalDeviceToolkit.locale.en-US.yaml` | defaultLocale |
 
-Provenance, verified 2026-12-06 through the GitHub API and the release assets:
+Provenance, verified 2026-12-21 through the GitHub API and the release assets:
 
-- Installer asset: `UniversalDeviceToolkitWebView2Setup-6.1.6.exe`
-  - URL: `https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/download/v6.1.6/UniversalDeviceToolkitWebView2Setup-6.1.6.exe`
-  - Size: `34,835,835` bytes. The browser redirect reports the same `content-length`.
-  - SHA256 (`E6140827C4DA490F51DB6E027CB5AF6A8707E905BA8E465AF2EA822B177E4D09`) comes from the attached `UniversalDeviceToolkit_v6.1.6_SHA256.txt`.
+- Installer asset: `UniversalDeviceToolkitWebView2Setup-6.1.7.exe`
+  - URL: `https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/download/v6.1.7/UniversalDeviceToolkitWebView2Setup-6.1.7.exe`
+  - Size: `35,029,179` bytes.
+  - SHA256 (`2A56937DC20E17E6C8053543B9E9D9984DBE56848287555DC7AF43AE84DDAEBD`) comes from the attached `UniversalDeviceToolkit_v6.1.7_SHA256.txt`.
   - `WebView2Setup`, `Full_Setup` and `Online_Setup` are byte-identical aliases of the same installer, so they share that hash.
-- Package identity: `SSC-STUDIO.UniversalDeviceToolkit`, version `6.1.6`, `en-US` default locale, GPL-3.0, publisher `SSC-STUDIO`.
+- Package identity: `SSC-STUDIO.UniversalDeviceToolkit`, version `6.1.7`, `en-US` default locale, GPL-3.0, publisher `SSC-STUDIO`.
 
 Installer facts that the manifest relies on (from `Apps/Electron/electron-builder.yml` and `Apps/Electron/buildResources/installer.nsh`):
 
@@ -41,15 +41,15 @@ winget uninstall SSC-STUDIO.UniversalDeviceToolkit
 
 ## Submit a pull request
 
-1. Fork `microsoft/winget-pkgs` and create a branch such as `ssc-studio-universal-device-toolkit-6.1.6`.
-2. Copy the three `SSC-STUDIO.UniversalDeviceToolkit.*.yaml` files from this folder into `manifests/s/SSC-STUDIO/UniversalDeviceToolkit/6.1.6/` in the fork.
-3. Validate the copied folder with `winget validate manifests\s\SSC-STUDIO\UniversalDeviceToolkit\6.1.6` and confirm no errors.
-4. Commit with the title `New package: SSC-STUDIO.UniversalDeviceToolkit version 6.1.6`, push, and open a PR against `microsoft/winget-pkgs`.
+1. Fork `microsoft/winget-pkgs` and create a branch such as `ssc-studio-universal-device-toolkit-6.1.7`.
+2. Copy the three `SSC-STUDIO.UniversalDeviceToolkit.*.yaml` files from this folder into `manifests/s/SSC-STUDIO/UniversalDeviceToolkit/6.1.7/` in the fork.
+3. Validate the copied folder with `winget validate manifests\s\SSC-STUDIO\UniversalDeviceToolkit\6.1.7` and confirm no errors.
+4. Commit with the title `New package: SSC-STUDIO.UniversalDeviceToolkit version 6.1.7`, push, and open a PR against `microsoft/winget-pkgs`.
 5. Watch the validation bot: it checks the URL, SHA256, installer type and silent install. A rejection is usually a hash or URL mismatch, not a schema error.
 
 ## Relationship to `Prepare-PackageManifests.ps1`
 
-`Packaging/Prepare-PackageManifests.ps1` generates a versioned tree at `Packaging/winget/manifests/s/SSC-STUDIO/UniversalDeviceToolkit/<version>/` (the path the release workflow validates) and emits `InstallerType: nsis` with explicit `/S` silent switches; `Packaging/Test-PackageManifests.ps1` asserts the same value, and the checked-in v6.1.6 set above follows that style. The release workflow regenerates and validates the nested tree for each release; this folder is the maintainer staging copy for the upstream winget-pkgs submission.
+`Packaging/Prepare-PackageManifests.ps1` generates a versioned tree at `Packaging/winget/manifests/s/SSC-STUDIO/UniversalDeviceToolkit/<version>/` (the path the release workflow validates) and emits `InstallerType: nsis` with explicit `/S` silent switches; `Packaging/Test-PackageManifests.ps1` asserts the same value, and the checked-in v6.1.7 set above follows that style. The release workflow regenerates and validates the nested tree for each release; this folder is the maintainer staging copy for the upstream winget-pkgs submission.
 
 ## Release checklist
 
