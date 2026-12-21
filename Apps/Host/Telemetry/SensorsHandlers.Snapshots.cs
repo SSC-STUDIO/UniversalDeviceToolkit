@@ -10,6 +10,11 @@ namespace UniversalDeviceToolkit.Host.Rpc.Handlers;
 
 public static partial class SensorsHandlers
 {
+    private const int VendorComplementEmptyThreshold = 3;
+    private static readonly long VendorComplementCooldownTicks = TimeSpan.FromSeconds(15).Ticks;
+    private static int _vendorComplementEmptyStreak;
+    private static long _vendorComplementCooldownUntilTicks;
+
     private static SensorsGroupController GetSensorsGroup()
         => IoCContainer.Resolve<SensorsGroupController>();
 
@@ -114,9 +119,17 @@ public static partial class SensorsHandlers
 
         // Complement missing CPU/GPU metrics via vendor controllers (EC WMI / NVAPI / Performance Counters).
         // LHM can expose CPU utilization while omitting package temperature, clock, power, or fan sensors.
-        if (cpuTemperature <= 0 || cpuUsage < 0 || cpuPower <= 0 || cpuVoltage <= 0 || cpuClock < 0 ||
-            cpuFan <= 0 || gpuFan <= 0 || gpuUsage < 0 || gpuTemp <= 0 || gpuClock < 0 || gpuPower <= 0 || gpuVoltage <= 0)
+        // Back off briefly when repeated probes return no extra metrics so devices without fan/power sensors
+        // do not hit WMI/EC on every 1-second tick.
+        var missingOptionalMetric =
+            cpuTemperature <= 0 || cpuUsage < 0 || cpuPower <= 0 || cpuVoltage <= 0 || cpuClock < 0 ||
+            cpuFan <= 0 || gpuFan <= 0 || gpuUsage < 0 || gpuTemp <= 0 || gpuClock < 0 || gpuPower <= 0 || gpuVoltage <= 0;
+        var lhmHasNoPrimaryMetrics = cpuTemperature <= 0 && cpuUsage < 0 && gpuTemp <= 0 && gpuUsage < 0;
+        var nowTicks = DateTime.UtcNow.Ticks;
+        if (missingOptionalMetric &&
+            (lhmHasNoPrimaryMetrics || nowTicks >= Interlocked.Read(ref _vendorComplementCooldownUntilTicks)))
         {
+            var complemented = false;
             try
             {
                 var vendor = GetVendorSensors();
@@ -134,48 +147,109 @@ public static partial class SensorsHandlers
                 if (vendorData is { } vendorDataValue)
                 {
                     if (cpuTemperature <= 0 && vendorDataValue.CPU.Temperature > 0)
+                    {
                         cpuTemperature = vendorDataValue.CPU.Temperature;
+                        complemented = true;
+                    }
                     if (cpuUsage < 0 && vendorDataValue.CPU.Utilization >= 0)
+                    {
                         cpuUsage = vendorDataValue.CPU.Utilization;
+                        complemented = true;
+                    }
                     if (cpuPower <= 0 && vendorDataValue.CPU.Wattage > 0)
+                    {
                         cpuPower = vendorDataValue.CPU.Wattage;
+                        complemented = true;
+                    }
                     if (cpuVoltage <= 0 && vendorDataValue.CPU.Voltage > 0)
+                    {
                         cpuVoltage = (float)vendorDataValue.CPU.Voltage;
+                        complemented = true;
+                    }
                     if (cpuClock < 0 && vendorDataValue.CPU.CoreClock >= 0)
+                    {
                         cpuClock = vendorDataValue.CPU.CoreClock;
+                        complemented = true;
+                    }
                     if (cpuFan <= 0 && vendorDataValue.CPU.FanSpeed > 0)
+                    {
                         cpuFan = vendorDataValue.CPU.FanSpeed;
+                        complemented = true;
+                    }
                 }
 
                 if (cpuFan <= 0 || gpuFan <= 0)
                 {
                     var vendorFans = await vendor.GetFanSpeedsAsync().ConfigureAwait(false);
                     if (cpuFan <= 0 && vendorFans.cpuFanSpeed > 0)
+                    {
                         cpuFan = vendorFans.cpuFanSpeed;
+                        complemented = true;
+                    }
                     if (gpuFan <= 0 && vendorFans.gpuFanSpeed > 0)
+                    {
                         gpuFan = vendorFans.gpuFanSpeed;
+                        complemented = true;
+                    }
                 }
 
                 if (vendorData is { } gpuVendorData)
                 {
                     if (gpuUsage < 0 && gpuVendorData.GPU.Utilization >= 0)
+                    {
                         gpuUsage = gpuVendorData.GPU.Utilization;
+                        complemented = true;
+                    }
                     if (gpuTemp <= 0 && gpuVendorData.GPU.Temperature > 0)
+                    {
                         gpuTemp = gpuVendorData.GPU.Temperature;
+                        complemented = true;
+                    }
                     if (gpuClock < 0 && gpuVendorData.GPU.CoreClock >= 0)
+                    {
                         gpuClock = gpuVendorData.GPU.CoreClock;
+                        complemented = true;
+                    }
                     if (gpuMemoryClock < 0 && gpuVendorData.GPU.MemoryClock >= 0)
+                    {
                         gpuMemoryClock = gpuVendorData.GPU.MemoryClock;
+                        complemented = true;
+                    }
                     if (gpuPower <= 0 && gpuVendorData.GPU.Wattage > 0)
+                    {
                         gpuPower = gpuVendorData.GPU.Wattage;
+                        complemented = true;
+                    }
                     if (gpuVoltage <= 0 && gpuVendorData.GPU.Voltage > 0)
+                    {
                         gpuVoltage = (float)gpuVendorData.GPU.Voltage;
+                        complemented = true;
+                    }
                     if (gpuFan <= 0 && gpuVendorData.GPU.FanSpeed > 0)
+                    {
                         gpuFan = gpuVendorData.GPU.FanSpeed;
+                        complemented = true;
+                    }
+                }
+
+                if (complemented)
+                {
+                    Interlocked.Exchange(ref _vendorComplementEmptyStreak, 0);
+                    Interlocked.Exchange(ref _vendorComplementCooldownUntilTicks, 0);
+                }
+                else if (Interlocked.Increment(ref _vendorComplementEmptyStreak) >= VendorComplementEmptyThreshold)
+                {
+                    Interlocked.Exchange(ref _vendorComplementEmptyStreak, 0);
+                    Interlocked.Exchange(ref _vendorComplementCooldownUntilTicks, nowTicks + VendorComplementCooldownTicks);
                 }
             }
             catch (Exception ex)
             {
+                if (Interlocked.Increment(ref _vendorComplementEmptyStreak) >= VendorComplementEmptyThreshold)
+                {
+                    Interlocked.Exchange(ref _vendorComplementEmptyStreak, 0);
+                    Interlocked.Exchange(ref _vendorComplementCooldownUntilTicks, nowTicks + VendorComplementCooldownTicks);
+                }
                 if (UniversalDeviceToolkit.Lib.Utils.Log.Instance.IsTraceEnabled)
                     UniversalDeviceToolkit.Lib.Utils.Log.Instance.Trace($"Vendor sensor complement failed: {ex.Message}");
             }
