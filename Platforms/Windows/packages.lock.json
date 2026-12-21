@@ -1,11 +1,11 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0-windows10.0.26100": {
+    "net10.0": {
       "System.CodeDom": {
         "type": "Transitive",
-        "resolved": "10.0.15",
-        "contentHash": "6oO8bbuYBjHWA9lZgDYRzVwtDwN5M1uW8MUcjiEHcHIEKM9B+xolkxVY9NCqzEn8yqGonMaat44cYKvv9TgYXw=="
+        "resolved": "10.0.16",
+        "contentHash": "h9R3zkggJXXxK5O4tR1Ile66oqBcGrK30HOF4dku4AflxJTU+suDFUIhBNAl39/w1z0868eRs5OOKZlQaIuZ/A=="
       },
       "universaldevicetoolkit.lib.abstractions": {
         "type": "Project"
@@ -13,28 +13,17 @@
       "universaldevicetoolkit.platform.windows.core": {
         "type": "Project",
         "dependencies": {
-          "System.Management": "[10.0.15, )",
+          "System.Management": "[10.0.16, )",
           "UniversalDeviceToolkit.Lib.Abstractions": "[6.1.7, )"
         }
       },
       "System.Management": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "U21LynVbH2ayLFLTqlLnd3hx52Fe/acpCXO4BAUIqfWs8CwFWT0zxlg8WR2+LZ7zcLgi/d08eq7rp4iLMMt+4w==",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "x6pnKN/1OSWUGo5PHHvu6ataKhHfUmAEZMfjrlvyF7y7bOIdOXhEXDDHOo47LfzS2QMO+sjdghMwr7hjlUTy4Q==",
         "dependencies": {
-          "System.CodeDom": "10.0.15"
-        }
-      }
-    },
-    "net10.0-windows10.0.26100/win-x64": {
-      "System.Management": {
-        "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "U21LynVbH2ayLFLTqlLnd3hx52Fe/acpCXO4BAUIqfWs8CwFWT0zxlg8WR2+LZ7zcLgi/d08eq7rp4iLMMt+4w==",
-        "dependencies": {
-          "System.CodeDom": "10.0.15"
+          "System.CodeDom": "10.0.16"
         }
       }
     }
