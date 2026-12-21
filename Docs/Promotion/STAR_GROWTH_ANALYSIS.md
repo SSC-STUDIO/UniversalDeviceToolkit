@@ -208,6 +208,8 @@
 
 ### 4.1 P0：一周内完成（低成本、高确定性）
 
+> 进度更新（**2026-12-21**）：#1（description）、#2（topics 含 `linux`/`llt`）、#3（README 差异段）、#4（统一 100 星目标）、#7（`Site/index.html` 落地页）、#8（`RELEASE_NOTES_TEMPLATE.md`）、#9（实测机型表）均已于 2026-12-06 完成；#5 已下调 `open-pull-requests-limit` 到 3 并合并 `Serilog*` 分组，但 3 个 NuGet PR（`#229`/`#231`/`#232`）仍因 `--locked-mode` 挂红待处理；#6 已创建 `#224` Roadmap 并将 `star-growth.yml` 改为月报（含测试修复），但 `#158` 仍 open 待关闭、`#224` 待 Pin。
+
 | # | 动作 | 精确位置 | 投入 | 预期影响 | 验收标准 |
 |---|---|---|---|---|---|
 | 1 | 改仓库 description，加入 "Lenovo Legion Toolkit" 与 Linux 关键词 | GitHub 仓库设置（当前 description 见 §1.1） | 5 分钟 | GitHub/Google 精确词召回 + | 描述含 LLT 续作关系与 Windows/Linux 定位 |

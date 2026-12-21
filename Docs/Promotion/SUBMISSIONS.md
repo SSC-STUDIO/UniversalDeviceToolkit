@@ -21,20 +21,21 @@ V2EX post remains a draft pending login and a check of the node rules.
 | Slant | list entry | Not started | - | add to a "Lenovo Vantage alternatives" question; non-GitHub site, out of scope for this GitHub-only round |
 | HelloGitHub | CN self-submission | Original post updated; awaiting review | 2026-09-12 | [#3383](https://github.com/521xueweihan/HelloGitHub/issues/3383) edited and [version update](https://github.com/521xueweihan/HelloGitHub/issues/3383#issuecomment-5642967079) published. Created 2026-06-27; no reviewer reply observed. The README's old recommendation badge points to upstream LLT, not UDT, and has been removed |
 | winstall.app | winget mirror | Historical claim, unverified | 2026-09-12 | The earlier Listed status did not establish a working current package. Do not use it as an install recommendation |
-| winget-pkgs | package manager | Not published | 2026-07-07 | id reserved (`SSC-STUDIO.UniversalDeviceToolkit`); `manifests/s/SSC-STUDIO/SSC-STUDIO.UniversalDeviceToolkit` returns 404 as of 2026-07-07 -- use the Releases installer until a clean PR lands (the Scoop bucket does not exist yet either; see the Scoop bucket row below). Packaging task, not an awesome-list submission; out of scope for this round |
+| winget-pkgs | package manager | Staged locally; PR not submitted | 2026-12-06 | `SSC-STUDIO.UniversalDeviceToolkit` v6.1.6 manifest set staged under [Packaging/winget/](../../Packaging/winget/) (`InstallerType: nsis`, `/S`, real WebView2Setup URL & SHA256). Upstream `microsoft/winget-pkgs` PR still awaits Windows `winget validate` and submission. The Scoop bucket does not exist yet either; see the Scoop bucket row below |
 | Microsoft Store | store listing | Not planned | - | optional; GPL-3.0, Electron + .NET Host, big lift |
 | Scoop bucket | package manager | **Missing (404) -- public references removed** | 2026-08-31 | Verified: `https://github.com/SSC-STUDIO/scoop-bucket` does not exist (confirmed via `gh repo list` and a direct fetch). Follow-up fix: README.md, README_zh-hans.md, PROMOTION_EN.md, PROMOTION_CN.md, and DEPLOYMENT.md no longer tell readers to run `scoop bucket add ssc-studio https://github.com/SSC-STUDIO/scoop-bucket` -- the Scoop option was dropped from download lists and ready-to-post copy, or replaced with an honest "not available yet, use Releases" note. The bucket itself still does not exist; only reintroduce install copy once `SSC-STUDIO/scoop-bucket` is actually created and published |
 
-## Weekly star tracker
+## Star tracker
 
-| Week ending | Stars | Delta | Notes |
-|-------------|-------|-------|-------|
+| Date | Stars | Delta | Notes |
+|------|-------|-------|-------|
+| 2026-12-21 (status check) | 38 | +8 since 2026-09-12 | GitHub live count: 38 stars, 1 fork, 0 watchers, latest release `v6.1.6`. Repo P0 refresh landed 2026-12-06 (landing page at [Site/index.html](../../Site/index.html), Roadmap issue #224, `Packaging/winget/` v6.1.6 staging, [STAR_GROWTH_ANALYSIS.md](STAR_GROWTH_ANALYSIS.md)); no new external channel published yet |
 | 2026-09-12 (campaign baseline) | 30 | +2 since 2026-08-23 | GitHub live count before the Bilibili post. Updated HelloGitHub #3383 and published the Bilibili dynamic; V2EX remains a draft. Growth predates this campaign and is not attributed to today's work |
 | 2026-08-23 | 28 | +10 | README hero + trailer + retaken console screenshots; PROMOTION_* restored |
 | 2026-07-07 | 18 | 0 | OpenAI Founders Hub 申请 [VERIFY] 用真实数据填默认（[CONFIRM] 等你核）；SUBMISSIONS winget-pkgs 错误修正；awesome-dotnet PR #1466 open+mergeable+0 comments；首发三站文案齐备，等你今晚或明天首发 |
 | 2026-07-06 | 18 | - | baseline, v5.0.0-preview published |
 
-(add a row each Sunday; the Monday digest issue posted by `star-growth.yml` gives you the numbers, see [COMMUNITY_OUTREACH.md](./COMMUNITY_OUTREACH.md))
+(add a row monthly; `star-growth.yml` now posts on the first day of each month, see [COMMUNITY_OUTREACH.md](./COMMUNITY_OUTREACH.md))
 
 ---
 
@@ -156,10 +157,7 @@ https://github.com/SSC-STUDIO/UniversalDeviceToolkit
   platforms anti-cheat and it hurts the project's reputation.
 - One venue at a time so each submission is well written for that community.
 
-Last updated: **2026-09-12** (Chinese campaign baseline, HelloGitHub original
-post refreshed and verified; browser access restored and Bilibili dynamic
-published with a verified standalone link; V2EX remains a draft pending login).
-Unchanged directory rows retain their historical dates and are not new live checks.
+Last updated: **2026-12-21** (recorded live GitHub baseline 38 stars / `v6.1.6`, 2026-12-06 `Packaging/winget/` staging, [Site/index.html](../../Site/index.html) landing page, [STAR_GROWTH_ANALYSIS.md](STAR_GROWTH_ANALYSIS.md), and monthly `star-growth.yml` cadence). Unchanged directory rows retain their historical dates and are not new live checks.
 
 Previously: 2026-08-31 (awesome-dotnet: #1466 was self-closed with no
 maintainer review; fork/branch gone so reopen failed; replacement PR #1505
