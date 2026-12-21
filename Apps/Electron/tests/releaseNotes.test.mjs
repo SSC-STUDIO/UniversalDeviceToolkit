@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,6 +10,11 @@ import test from 'node:test'
 const execute = promisify(execFile)
 const script = fileURLToPath(new URL('../../../Scripts/New-ReleaseNotes.ps1', import.meta.url))
 const powershell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh'
+const hasPowerShell =
+  Boolean(process.env.CI) ||
+  spawnSync(powershell, ['-NoLogo', '-NoProfile', '-Command', '$PSVersionTable.PSVersion'], {
+    stdio: 'ignore'
+  }).status === 0
 const command = `
 $ProgressPreference = 'SilentlyContinue'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -26,6 +31,10 @@ if (-not $?) { exit 1 }
 `
 
 async function generateNotes(context, changelog, options = {}) {
+  if (!hasPowerShell) {
+    context.skip(`${powershell} is not installed on this host`)
+    return null
+  }
   const directory = await mkdtemp(join(tmpdir(), 'udt-release-notes-'))
   context.after(() => rm(directory, { recursive: true, force: true }))
   const path = join(directory, 'CHANGELOG.md')
@@ -71,6 +80,7 @@ test('candidate release preparation lists both installers and keeps the unreleas
     ],
     releaseDate: '2026-10-07'
   })
+  if (notes === null) return
   assert.match(notes, /Status: Unreleased candidate/)
   assert.match(notes, /Release date: Not released/)
   assert.match(notes, /this candidate has not been formally released/)
@@ -90,6 +100,7 @@ test('dated releases retain their recorded date and version-specific changes', a
   const notes = await generateNotes(context, candidate, {
     version: '6.1.3', assets: ['UniversalDeviceToolkit_v6.1.3_Full_Setup.exe']
   })
+  if (notes === null) return
   assert.match(notes, /Release date: 2026-10-01/)
   assert.match(notes, /Historical changes stay in their own version/)
   assert.doesNotMatch(notes, /Unreleased candidate|Candidate highlight|CompatibilitySetup-/)
@@ -99,6 +110,7 @@ test('historical releases without a changelog retain the existing fallback', asy
   const notes = await generateNotes(context, candidate, {
     version: '4.2.0', assets: ['UniversalDeviceToolkitSetup.exe'], releaseDate: '2025-06-01'
   })
+  if (notes === null) return
   assert.match(notes, /Release date: 2025-06-01/)
   assert.match(notes, /No changelog section is available for this historical version/)
   assert.match(notes, /`UniversalDeviceToolkitSetup\.exe` - installer package/)
@@ -109,12 +121,14 @@ test('compatibility-only asset lists the offline package without inventing a pri
   const notes = await generateNotes(context, candidate, {
     assets: ['UniversalDeviceToolkitCompatibilitySetup-6.1.4.exe']
   })
+  if (notes === null) return
   assert.match(notes, /CompatibilitySetup-6\.1\.4\.exe.*Electron compatibility installer/)
   assert.doesNotMatch(notes, /WebView2Setup-|No release assets are currently attached/)
 })
 
 test('candidate notes saved to a file remain UTF-8 without a BOM', async context => {
   const notes = await generateNotes(context, candidate, { writeOutput: true })
+  if (notes === null) return
   assert.ok(notes.startsWith('Status: Unreleased candidate\n'))
   assert.match(notes, /Candidate fixes are retained/)
   assert.notEqual(notes.charCodeAt(0), 0xfeff)
@@ -124,6 +138,7 @@ test('current CLI download guidance advertises Windows and Linux while macOS sup
   const notes = await generateNotes(context, candidate, {
     assets: ['UniversalDeviceToolkit_v6.1.4_CLI_cross-platform.zip']
   })
+  if (notes === null) return
   assert.match(notes, /Framework-dependent diagnostics CLI for Windows and Linux/)
   assert.match(notes, /Cross-platform diagnostics CLI: Windows and Linux with \.NET 10 runtime/)
   assert.match(notes, /macOS support is temporarily paused; source code is retained for future restoration/)

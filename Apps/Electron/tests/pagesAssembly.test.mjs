@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { execFile } from 'node:child_process'
+import { execFile, spawnSync } from 'node:child_process'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -10,6 +10,11 @@ import test from 'node:test'
 const execute = promisify(execFile)
 const repository = fileURLToPath(new URL('../../../', import.meta.url))
 const powershell = process.platform === 'win32' ? 'powershell.exe' : 'pwsh'
+const hasPowerShell =
+  Boolean(process.env.CI) ||
+  spawnSync(powershell, ['-NoLogo', '-NoProfile', '-Command', '$PSVersionTable.PSVersion'], {
+    stdio: 'ignore'
+  }).status === 0
 
 async function createFile(root, path, contents) {
   const target = join(root, path)
@@ -85,6 +90,10 @@ function gh {
 
 for (const directRelease of [true, false]) {
   test(`${directRelease ? 'release-triggered' : 'site-only'} Pages deployment preserves the current release catalog and packs`, async context => {
+    if (!hasPowerShell) {
+      context.skip(`${powershell} is not installed on this host`)
+      return
+    }
     const output = await assemble(context, { directRelease })
     const stable = JSON.parse(await readFile(join(output, 'resources/stable/catalog.json'), 'utf8'))
     const alias = JSON.parse(await readFile(join(output, 'stable/catalog.json'), 'utf8'))
@@ -98,6 +107,10 @@ for (const directRelease of [true, false]) {
 }
 
 test('Pages assembly without a successful Release retains the repository fallback', async context => {
+  if (!hasPowerShell) {
+    context.skip(`${powershell} is not installed on this host`)
+    return
+  }
   const output = await assemble(context, { noRelease: true })
   const stable = JSON.parse(await readFile(join(output, 'resources/stable/catalog.json'), 'utf8'))
   const alias = JSON.parse(await readFile(join(output, 'stable/catalog.json'), 'utf8'))
