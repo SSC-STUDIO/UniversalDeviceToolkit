@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -63,8 +63,8 @@ public class DefaultDelayProviderTests
     {
         // Arrange
         var provider = new DefaultDelayProvider();
-        var cts = new CancellationTokenSource();
-        var delayMs = 1000;
+        using var cts = new CancellationTokenSource();
+        var delayMs = 10_000;
 
         // Act
         cts.CancelAfter(50);
