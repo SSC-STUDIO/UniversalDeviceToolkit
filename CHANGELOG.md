@@ -8,19 +8,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 并遵循 [语义化版本](https://semver.org/spec/v2.0.0.html)。
 
-## [Unreleased]
+## [6.1.7] - 2026-12-21
+
+### Highlights
+- Dashboard responsiveness, edit-modal usability, and Linux parity: dashboard feature cards no longer block on the first sensor snapshot, Edit Dashboard opens immediately and keeps unchecked rows toggleable until Save, and Linux portable Host refresh-interval settings now round-trip cleanly.
+- Experimental Linux readiness: ACPI `platform_profile` fallback, honest sysfs writability reporting, updated permission helper/udev rules, Power Mode tray RPC parity, and PowerShell-free shipping payload pruning.
 
 ### Added / 新增
 - Landing page for the GitHub Pages site: download path, Windows shell choices, compatibility entry points, the experimental Linux status and a star call to action.
-- Repository docs: a "Coming from Lenovo Legion Toolkit?" section that explains how UDT differs from the project it continues, and a Linux capability matrix that reflects the sysfs power/battery/keyboard controls the portable Host actually drives.
+- Repository docs: a "Coming from Lenovo Legion Toolkit?" section that explains how UDT differs from the project it continues, a real-user field-report table, a bilingual release-notes template, and a Linux capability matrix that reflects the sysfs power/battery/keyboard controls the portable Host actually drives.
+- Packaging: staged `6.1.6` winget manifest templates under `Packaging/winget/` (updated to `6.1.7` after release hashes are final).
 
 ### Fixed / 修复
-- Linux power mode: the Host, the portable CLI and the diagnostics CLI now share one fallback order (power-profiles-daemon → tuned → ACPI `platform_profile`, including the newer `platform-profile` class device). A shipped-but-broken `powerprofilesctl` (for example a distro package without its Python bindings) degrades to the ACPI interface with an explanatory note instead of reporting an unknown profile.
+- Dashboard load latency: `DashboardPage` no longer blocks initial feature-card rendering on `sensors.getSnapshot`, and `sensorsStore.loadSnapshot()` now deduplicates concurrent in-flight RPC calls.
+- Dashboard customization modal: removed the hardcoded 500 ms loading delay; unchecking an item keeps its row visible and toggleable until Save instead of immediately vanishing.
+- Refresh interval persistence on Linux: shared `dashboardScope` helper reads and writes both Windows PascalCase (`SensorsRefreshIntervalSeconds`) and Linux portable Host camelCase (`sensorsRefreshIntervalSeconds`) without writing duplicate keys.
+- Host sensor complement overhead: `SensorsHandlers` backs off vendor WMI/EC complement probes for 15 seconds after 3 consecutive empty complements when primary LHM metrics are already present.
+- Dev-only dependency security patch: updated `tar` from `7.5.22` to `7.5.24` (`GHSA-ph3c-p786-j4rp`) without breaking `node-gyp` stream extraction.
+- CI & workflow hygiene: fixed the stale assertion in `.github/tests/star-growth.test.mjs` and wired it into `CI Tests`; grouped `Serilog*` updates in `.github/dependabot.yml` and capped Dependabot PRs at 3 per ecosystem; skipped `pwsh`-only local Electron tests outside CI when `pwsh` is absent.
+- Linux power mode: the Host, the portable CLI and the diagnostics CLI now share one fallback order (power-profiles-daemon -> tuned -> ACPI `platform_profile`, including the newer `platform-profile` class device). A shipped-but-broken `powerprofilesctl` (for example a distro package without its Python bindings) degrades to the ACPI interface with an explanatory note instead of reporting an unknown profile.
 - Linux control honesty: `controls` and `doctor` now report the real writability of the ACPI platform profile and CPU governor sysfs nodes (libc `access(2)` probe) and point at `Scripts/linux/udt-linux-permissions.sh` when the desktop user cannot write them, instead of promising changes that would fail with EACCES.
 - Linux permissions: the helper script and udev rules now also cover the `platform-profile` class device, cpufreq `scaling_governor` and `power_supply` charge thresholds. Re-run `sudo ./Scripts/linux/install-linux-hardware.sh` after upgrading.
 - Electron on Linux: the renderer no longer polls Windows-only Host RPCs (`dashboardHardware.*`, `software.getStatus`, `system.accentColor.get`, `app.update.check`, `bootLogo.getStatus`, `keyboard.detect`) that the portable Host rejects with `-32099`; Windows-only settings sections (update, software disablers, HWiNFO, boot logo, refresh-rate exclusions, power plans, smart keys) are hidden on other platforms.
 - Electron tray: the Power Mode section now calls the Host's real `feature.*` RPC surface and updates the StatusNotifierItem menu after a mode change; the previous parallel `features.*` names never existed, so the section could not appear.
 - Electron on Linux: the power mode card describes the ACPI platform profile instead of promising the Windows-only Fn+Q shortcut (copy localized in all 25 languages).
+
+### Changed / 变更
+- Retired the automated `star-growth.yml` bot issue schedule so the Issues tab stays focused on user reports and the pinned Roadmap (`#224`).
+- Source version train is **6.1.7**. Official ship tag is `v6.1.7`.
 
 ## [6.1.6] - 2026-11-01
 

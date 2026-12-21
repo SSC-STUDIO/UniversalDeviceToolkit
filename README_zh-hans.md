@@ -74,7 +74,7 @@ UDT 延续同一套 GPL-3.0 代码，但不是同一个下载：
 - **内置更多能力**：动作自动化与宏、带机器可读 `doctor` 输出的 `udt` CLI、网络加速、指针光标工具、共享传感器 OSD。
 - **25 种语言**，中英文发布说明。
 - **Linux 起步**：实验性可移植 Host 与 CrossPlatform 诊断 CLI 已能读取拯救者遥测，并通过 sysfs 切换性能模式、电池养护与键盘背光；尚无官方 Linux 安装包，见 [LINUX.md](Docs/LINUX.md)。
-- **2026 年持续维护**：从 v4.2.1 到 v6.1.6 稳定发布，每个版本都做兼容性、安全与 CI 工作。
+- **2026 年持续维护**：从 v4.2.1 到 v6.1.7 稳定发布，每个版本都做兼容性、安全与 CI 工作。
 
 现成发帖文案：[PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · 投放手册 [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
 
@@ -147,7 +147,7 @@ CI 要求 WebView2 安装包不超过 40,000,000 字节。启动时间与内存�
 请认准当前维护仓库 `SSC-STUDIO/UniversalDeviceToolkit` 的发布页下载版本。6.x 起包管理器断代：winget 改用 `SSC-STUDIO.UniversalDeviceToolkit`，Scoop 改用 `universaldevicetoolkit`；旧包 ID 不支持原地升级。
 
 > [!NOTE]
-> **当前稳定版：v6.1.6。** 6.0.0 的「安装并重启」会原地升级现有无空格安装目录并启动新版本，不再另装一份。请使用附带的 SHA256 清单校验下载文件。Windows 安装包不签名。Azure Trusted Signing 已不再属于发布流程。主程序使用 `vX.Y.Z` 标签发布。历史插件目录发布（`plugin-catalog` / `plugin-catalog-preview`）仅作归档，插件系统已在 6.1 退役，宿主不再读取。
+> **当前稳定版：v6.1.7。** 控制台不再被首帧传感器阻塞，自定义面板取消勾选后保留至保存，对齐 Linux 刷新间隔字段大小写，新增 Host 缺传感器补全退避，并合入 12 月 Linux ACPI / 托盘 / 无 PowerShell 裁剪修复。请使用附带的 SHA256 清单校验下载文件。Windows 安装包不签名。Azure Trusted Signing 已不再属于发布流程。主程序使用 `vX.Y.Z` 标签发布。历史插件目录发布（`plugin-catalog` / `plugin-catalog-preview`）仅作归档，插件系统已在 6.1 退役，宿主不再读取。
 > **winget 说明：** 6.x 包 ID `SSC-STUDIO.UniversalDeviceToolkit` 已预留，但尚未合入 microsoft/winget-pkgs，因此目前 `winget install` 会失败；旧的 Lenovo Legion Toolkit 包同样不支持原地升级。请先使用 Releases。
 
 - **GitHub Releases**：从 [Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest) 优先下载 `UniversalDeviceToolkitWebView2Setup-<version>.exe`。内含完整应用、全部语言与自包含 .NET Host，需要系统已安装 WebView2 Runtime。Full 与 Online 是内容相同的 WebView2 更新兼容别名。设置与数据会自动迁移，包管理器安装需改用 6.x 新 ID。

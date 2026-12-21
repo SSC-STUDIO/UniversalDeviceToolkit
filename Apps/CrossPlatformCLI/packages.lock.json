@@ -13,14 +13,14 @@
       "universaldevicetoolkit.platform.macos": {
         "type": "Project",
         "dependencies": {
-          "UniversalDeviceToolkit.Lib.Abstractions": "[6.1.6, )"
+          "UniversalDeviceToolkit.Lib.Abstractions": "[6.1.7, )"
         }
       },
       "universaldevicetoolkit.platform.windows.core": {
         "type": "Project",
         "dependencies": {
           "System.Management": "[10.0.15, )",
-          "UniversalDeviceToolkit.Lib.Abstractions": "[6.1.6, )"
+          "UniversalDeviceToolkit.Lib.Abstractions": "[6.1.7, )"
         }
       },
       "System.Management": {

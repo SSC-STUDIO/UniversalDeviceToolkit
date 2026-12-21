@@ -80,7 +80,7 @@ UDT continues that GPL-3.0 codebase, but it is not the same download:
 - **More built in.** Actions automation and macros, the `udt` CLI with machine-readable `doctor` output, network acceleration, cursor and pointer tools, and a shared sensor OSD.
 - **25 languages** with release notes in English and Chinese.
 - **Linux first steps.** An experimental portable Host and CrossPlatform diagnostics CLI already read Legion telemetry and switch power mode, battery conservation and keyboard backlight through sysfs. There is no official Linux package yet; see [LINUX.md](Docs/LINUX.md).
-- **Steady 2026 maintenance.** Shipping since v4.2.1 through v6.1.6 with compatibility, security and CI work on every release.
+- **Steady 2026 maintenance.** Shipping since v4.2.1 through v6.1.7 with compatibility, security and CI work on every release.
 
 Ready-to-post copy: [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · [PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · posting playbook [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
 
@@ -152,7 +152,7 @@ Please be patient and read through this readme carefully - it contains important
 Use the current `SSC-STUDIO/UniversalDeviceToolkit` releases for maintained builds. 6.x is a package-manager breaking change: winget moves to `SSC-STUDIO.UniversalDeviceToolkit` and Scoop to `universaldevicetoolkit`; the legacy package IDs are not upgraded in place.
 
 > [!NOTE]
-> **Current stable release: v6.1.6.** 6.0.0 in-app 安装并重启 now upgrades in place: silent /S replaces the existing no-space install and starts the new app. Verify downloads against the attached SHA256 manifest. Windows packages are unsigned. Azure Trusted Signing is no longer part of the release. Application releases use the normal `vX.Y.Z` tags. Legacy plugin catalog releases (`plugin-catalog` / `plugin-catalog-preview`) are historical archives only; the plugin system was retired in 6.1 and hosts no longer read them.
+> **Current stable release: v6.1.7.** Non-blocking dashboard load, improved Edit Dashboard toggling, Linux refresh-interval casing parity, Host vendor-complement backoff, and December Linux ACPI/tray/packaging fixes. Verify downloads against the attached SHA256 manifest. Windows packages are unsigned. Azure Trusted Signing is no longer part of the release. Application releases use the normal `vX.Y.Z` tags. Legacy plugin catalog releases (`plugin-catalog` / `plugin-catalog-preview`) are historical archives only; the plugin system was retired in 6.1 and hosts no longer read them.
 > **Note on winget:** the 6.x package id `SSC-STUDIO.UniversalDeviceToolkit` is reserved but not yet published to winget-pkgs, so the winget install command will not resolve until that submission ships, and the legacy Lenovo Legion Toolkit package does not upgrade in place. Use Releases in the meantime.
 
 - **GitHub Releases**: Choose `UniversalDeviceToolkitWebView2Setup-<version>.exe` from [Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest). It includes the complete application, all languages and a self-contained .NET Host; the system WebView2 Runtime is required. Full and Online names are identical copies for updater compatibility. Settings and data migrate automatically, while package-manager installs must switch to the new 6.x IDs.
