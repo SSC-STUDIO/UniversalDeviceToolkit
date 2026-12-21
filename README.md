@@ -46,7 +46,7 @@
 
 Universal Device Toolkit (UDT, formerly Lenovo Legion Toolkit) is a lightweight Windows device utility that keeps hardware control direct on supported machines. On unsupported PCs it enters basic mode: hardware toggles stay hidden so the UI does not fake Vantage-class control. The Windows app uses WebView2 with a self-contained .NET Host and requires the system WebView2 Runtime. It installs no background service and collects no telemetry.
 
-UDT is an actively maintained GPL-3.0 project focused on compatibility updates, security hardening, CI/release automation, newer device detection, and ongoing Windows support. Existing Lenovo Legion Toolkit users keep their settings and data when upgrading; package-manager identities split in 6.x (winget `SSC-STUDIO.UniversalDeviceToolkit`, Scoop `universaldevicetoolkit`), so legacy package IDs do not upgrade in place. The supported product is **Windows-first**: WebView2 is the default installer and portable package, with historical Full/Online names retained as aliases. Releases starting with 6.1.4 also provide a separate Electron compatibility installer; both shells bundle a self-contained win-x64 Host. Linux remains **experimental** (Electron shell, portable Host, and CrossPlatform diagnostics CLI), with no official Electron release. **macOS support is paused**: its source is retained for future restoration, but macOS builds, packages, CI validation and support are inactive. Android and mobile companion applications are out of scope and are not supported.
+UDT is an actively maintained GPL-3.0 project focused on compatibility updates, security hardening, CI/release automation, newer device detection, and ongoing Windows support. Existing Lenovo Legion Toolkit users keep their settings and data when upgrading; package-manager identities split in 6.x (winget `SSC-STUDIO.UniversalDeviceToolkit`, Scoop `universaldevicetoolkit`), so legacy package IDs do not upgrade in place. The supported product is **Windows-first**: WebView2 is the default installer and portable package, with historical Full/Online names retained as aliases. Releases starting with 6.1.4 also provide a separate Electron compatibility installer; both shells bundle a self-contained win-x64 Host. Linux remains **experimental** (Electron AppImage/DEB attached to `v6.1.7`, portable Host, and CrossPlatform diagnostics CLI). **macOS support is paused**: its source is retained for future restoration, but macOS builds, packages, CI validation and support are inactive. Android and mobile companion applications are out of scope and are not supported.
 
 > [!NOTE]
 > **What "Universal" means**
@@ -79,7 +79,7 @@ UDT continues that GPL-3.0 codebase, but it is not the same download:
 - **Two Windows shells.** WebView2 is the default client; a separate Electron compatibility installer works when the WebView2 Runtime is missing or unwelcome.
 - **More built in.** Actions automation and macros, the `udt` CLI with machine-readable `doctor` output, network acceleration, cursor and pointer tools, and a shared sensor OSD.
 - **25 languages** with release notes in English and Chinese.
-- **Linux first steps.** An experimental portable Host and CrossPlatform diagnostics CLI already read Legion telemetry and switch power mode, battery conservation and keyboard backlight through sysfs. There is no official Linux package yet; see [LINUX.md](Docs/LINUX.md).
+- **Linux first steps.** An experimental portable Host, CrossPlatform diagnostics CLI, and x64 AppImage/DEB builds (attached to `v6.1.7`) read Legion telemetry and switch power mode, battery conservation and keyboard backlight through sysfs; see [LINUX.md](Docs/LINUX.md).
 - **Steady 2026 maintenance.** Shipping since v4.2.1 through v6.1.7 with compatibility, security and CI work on every release.
 
 Ready-to-post copy: [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · [PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · posting playbook [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
@@ -153,7 +153,7 @@ Use the current `SSC-STUDIO/UniversalDeviceToolkit` releases for maintained buil
 
 > [!NOTE]
 > **Current stable release: v6.1.7.** Non-blocking dashboard load, improved Edit Dashboard toggling, Linux refresh-interval casing parity, Host vendor-complement backoff, and December Linux ACPI/tray/packaging fixes. Verify downloads against the attached SHA256 manifest. Windows packages are unsigned. Azure Trusted Signing is no longer part of the release. Application releases use the normal `vX.Y.Z` tags. Legacy plugin catalog releases (`plugin-catalog` / `plugin-catalog-preview`) are historical archives only; the plugin system was retired in 6.1 and hosts no longer read them.
-> **Note on winget:** the 6.x package id `SSC-STUDIO.UniversalDeviceToolkit` is reserved but not yet published to winget-pkgs, so the winget install command will not resolve until that submission ships, and the legacy Lenovo Legion Toolkit package does not upgrade in place. Use Releases in the meantime.
+> **Note on winget:** the 6.x package id `SSC-STUDIO.UniversalDeviceToolkit` has an open submission at [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168) (pending CLA/review); legacy Lenovo Legion Toolkit packages do not upgrade in place. Scoop is live via `SSC-STUDIO/scoop-bucket`.
 
 - **GitHub Releases**: Choose `UniversalDeviceToolkitWebView2Setup-<version>.exe` from [Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest). It includes the complete application, all languages and a self-contained .NET Host; the system WebView2 Runtime is required. Full and Online names are identical copies for updater compatibility. Settings and data migrate automatically, while package-manager installs must switch to the new 6.x IDs.
 - **Electron compatibility package (6.1.4+)**: `UniversalDeviceToolkitCompatibilitySetup-<version>.exe` includes Chromium and a self-contained Host. Use it when Runtime repair does not resolve a WebView2 compatibility issue. Its native NSIS installation pages require no WebView2. Both shells replace the same installation and share settings; in-app updates stay within the installed shell's channel and report missing matching assets.
@@ -164,8 +164,9 @@ Use the current `SSC-STUDIO/UniversalDeviceToolkit` releases for maintained buil
 - Optional resource catalogs are downloaded only when requested. Offline / `--safe-start` / no network: the installed application languages remain available.
 - Catalog downloads use HTTPS (or your configured catalog URL). Packages are verified with **SHA-256** before install. No account, no telemetry.
 - Corporate proxy: set system proxy as usual, or point `UDT_RESOURCE_CATALOG_URL` at an internal catalog mirror for air-gapped installs. See `Docs/LanguagePacks.md`.
- - ~~**winget** (pending)~~: the 6.x `PackageIdentifier` is `SSC-STUDIO.UniversalDeviceToolkit`; the manifest has not been submitted to microsoft/winget-pkgs yet, so `winget install` fails until it ships. The legacy Lenovo Legion Toolkit package does not upgrade in place. Use Releases today; this bullet becomes a one-line install again once the winget-pkgs PR merges.
-- ~~**Scoop**~~: the `SSC-STUDIO/scoop-bucket` manifest repository has not been created yet, so there is no working Scoop bucket to add. Use Releases until the bucket is published.
+- **winget** (pending review): submitted as `SSC-STUDIO.UniversalDeviceToolkit` in [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168). Legacy Lenovo Legion Toolkit packages do not upgrade in place.
+- **Scoop**: `scoop bucket add ssc-studio https://github.com/SSC-STUDIO/scoop-bucket && scoop install ssc-studio/universaldevicetoolkit` (uses the WebView2 portable ZIP; requires Microsoft Edge WebView2 Runtime).
+- **Linux (experimental)**: unsigned x64 `AppImage` and `.deb` packages are attached to [v6.1.7](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/tag/v6.1.7) with `UniversalDeviceToolkit_v6.1.7_Experimental_SHA256.txt`; see [Docs/LINUX.md](Docs/LINUX.md).
 - **Checksum**: Each GitHub release includes a `SHA256.txt` file. Verify downloaded installers before sharing mirrors.
 
 #### Naming and upgrade compatibility
@@ -175,7 +176,7 @@ During the rename from Lenovo Legion Toolkit, runtime identifiers intentionally 
 | What you see | Legacy identifier | Why it remains |
 |---|---|---|
 | Product name in UI / Releases | Universal Device Toolkit (UDT) | Current public branding |
-| winget ID (pending) / Scoop ID | `SSC-STUDIO.UniversalDeviceToolkit` (new 6.x ID, not yet in winget-pkgs) / `universaldevicetoolkit` (new 6.x Scoop name) | 6.x package break; legacy `SSC-STUDIO.LenovoLegionToolkit` / `lenovolegiontoolkit` do not upgrade in place |
+| winget ID (pending) / Scoop ID | `SSC-STUDIO.UniversalDeviceToolkit` (PR `#513168`) / `universaldevicetoolkit` (`SSC-STUDIO/scoop-bucket`) | 6.x package break; legacy `SSC-STUDIO.LenovoLegionToolkit` / `lenovolegiontoolkit` do not upgrade in place |
 | CLI executable | `udt.exe` (`udt-cli.exe` alias for one train) | Short name; old scripts keep working |
 | Data directory | `%LOCALAPPDATA%\UniversalDeviceToolkit` | Settings migrate automatically |
 | Action env vars | `LLT_*` + `UDT_*` (dual-write) | Existing user scripts; UDT aliases available |

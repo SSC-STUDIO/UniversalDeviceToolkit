@@ -78,7 +78,7 @@ UDT 延续同一套 GPL-3.0 代码，但不是同一个下载：
 
 现成发帖文案：[PROMOTION_CN.md](Docs/Promotion/PROMOTION_CN.md) · [PROMOTION_EN.md](Docs/Promotion/PROMOTION_EN.md) · 投放手册 [COMMUNITY_OUTREACH.md](Docs/Promotion/COMMUNITY_OUTREACH.md)
 
-本仓库是在 GPL-3.0 许可下持续维护的独立项目，重点覆盖兼容性修复、安全加固、CI/发布自动化、新机型识别与 Windows 兼容维护。旧版 Lenovo Legion Toolkit 用户升级后可保留设置与数据；包管理器身份在 6.x 断代（winget 改为 `SSC-STUDIO.UniversalDeviceToolkit`，Scoop 改为 `universaldevicetoolkit`），旧包 ID 不支持原地升级。正式产品以 **Windows 为先**：默认提供 WebView2 安装包与便携包，历史 Full/Online 名称保留为兼容别名。6.1.4 起另提供独立 Electron 兼容安装包，两壳均内嵌自包含 win-x64 Host。Linux 保持**实验性**（Electron 壳、可移植 Host、CrossPlatform 诊断 CLI），没有官方 Electron 发行包。**macOS 支持已暂停**：保留源码供未来恢复，当前不构建、不打包、不运行 macOS CI，也不提供支持或验证承诺。Android 和移动端伴侣应用不在项目范围内，也不受支持。
+本仓库是在 GPL-3.0 许可下持续维护的独立项目，重点覆盖兼容性修复、安全加固、CI/发布自动化、新机型识别与 Windows 兼容维护。旧版 Lenovo Legion Toolkit 用户升级后可保留设置与数据；包管理器身份在 6.x 断代（winget 改为 `SSC-STUDIO.UniversalDeviceToolkit`，Scoop 改为 `universaldevicetoolkit`），旧包 ID 不支持原地升级。正式产品以 **Windows 为先**：默认提供 WebView2 安装包与便携包，历史 Full/Online 名称保留为兼容别名。6.1.4 起另提供独立 Electron 兼容安装包，两壳均内嵌自包含 win-x64 Host。Linux 保持**实验性**（`v6.1.7` 已附带 x64 AppImage / DEB 实验包、可移植 Host 与 CrossPlatform 诊断 CLI）。**macOS 支持已暂停**：保留源码供未来恢复，当前不构建、不打包、不运行 macOS CI，也不提供支持或验证承诺。Android 和移动端伴侣应用不在项目范围内，也不受支持。
 
 本软件不安装常驻后台服务，不收集遥测。内存与启动时间随机器、壳类型和活动页面变化，性能数字以实测记录为准。
 
@@ -148,12 +148,13 @@ CI 要求 WebView2 安装包不超过 40,000,000 字节。启动时间与内存�
 
 > [!NOTE]
 > **当前稳定版：v6.1.7。** 控制台不再被首帧传感器阻塞，自定义面板取消勾选后保留至保存，对齐 Linux 刷新间隔字段大小写，新增 Host 缺传感器补全退避，并合入 12 月 Linux ACPI / 托盘 / 无 PowerShell 裁剪修复。请使用附带的 SHA256 清单校验下载文件。Windows 安装包不签名。Azure Trusted Signing 已不再属于发布流程。主程序使用 `vX.Y.Z` 标签发布。历史插件目录发布（`plugin-catalog` / `plugin-catalog-preview`）仅作归档，插件系统已在 6.1 退役，宿主不再读取。
-> **winget 说明：** 6.x 包 ID `SSC-STUDIO.UniversalDeviceToolkit` 已预留，但尚未合入 microsoft/winget-pkgs，因此目前 `winget install` 会失败；旧的 Lenovo Legion Toolkit 包同样不支持原地升级。请先使用 Releases。
+> **winget 说明：** 6.x 包 ID `SSC-STUDIO.UniversalDeviceToolkit` 已提交至 [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168)（待 CLA/审核）；旧的 Lenovo Legion Toolkit 包不支持原地升级。Scoop bucket 已上线（`SSC-STUDIO/scoop-bucket`）。
 
 - **GitHub Releases**：从 [Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest) 优先下载 `UniversalDeviceToolkitWebView2Setup-<version>.exe`。内含完整应用、全部语言与自包含 .NET Host，需要系统已安装 WebView2 Runtime。Full 与 Online 是内容相同的 WebView2 更新兼容别名。设置与数据会自动迁移，包管理器安装需改用 6.x 新 ID。
 - **Electron 兼容包（6.1.4 起）**：`UniversalDeviceToolkitCompatibilitySetup-<version>.exe` 内嵌 Chromium 和自包含 Host，原生 NSIS 安装页面不依赖 WebView2。Runtime 修复后仍有兼容问题时可选择此包。两壳替换同一套安装并共享设置，应用内更新各自保持同渠道；缺少匹配资产会明确提示。
-- ~~**winget**（待上架）~~：6.x 标识 `SSC-STUDIO.UniversalDeviceToolkit` 已预留，提交 winget-pkgs 后才会可用；旧包不支持原地升级。
-- ~~**Scoop**~~：`SSC-STUDIO/scoop-bucket` 这个 manifest 仓库尚未创建，目前没有可用的 Scoop bucket。请先使用 Releases，bucket 上线后再补充安装命令。
+- **winget**（审核中）：6.x 标识 `SSC-STUDIO.UniversalDeviceToolkit` 已提交至 [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168)；旧包不支持原地升级。
+- **Scoop**：`scoop bucket add ssc-studio https://github.com/SSC-STUDIO/scoop-bucket && scoop install ssc-studio/universaldevicetoolkit`（使用 WebView2 便携 ZIP，需系统安装 WebView2 Runtime）。
+- **Linux（实验性）**：[v6.1.7](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/tag/v6.1.7) 已附带未签名的 x64 `AppImage` / `.deb` 及独立 SHA256 清单，配置权限见 [Docs/LINUX.md](Docs/LINUX.md)。
 - **校验文件**：每个 Release 附带 SHA256 清单，下载后请按清单校验安装包。
 
 #### 命名与升级兼容
@@ -163,7 +164,7 @@ CI 要求 WebView2 安装包不超过 40,000,000 字节。启动时间与内存�
 | 用户可见 | 遗留标识 | 保留原因 |
 |---|---|---|
 | UI / Releases 产品名 | Universal Device Toolkit (UDT) | 当前对外品牌 |
-| winget / Scoop 包 ID | `SSC-STUDIO.UniversalDeviceToolkit`（6.x 新 ID，待上架）/ `universaldevicetoolkit`（6.x 新 Scoop 名） | 6.x 包管理器断代；旧 `SSC-STUDIO.LenovoLegionToolkit` / `lenovolegiontoolkit` 不支持原地升级 |
+| winget / Scoop 包 ID | `SSC-STUDIO.UniversalDeviceToolkit`（PR `#513168`）/ `universaldevicetoolkit`（`SSC-STUDIO/scoop-bucket`） | 6.x 包管理器断代；旧 `SSC-STUDIO.LenovoLegionToolkit` / `lenovolegiontoolkit` 不支持原地升级 |
 | CLI 可执行文件 | `udt.exe`（`udt-cli.exe` 一代兼容别名） | 短命名；旧脚本仍可用 |
 | 数据目录 | `%LOCALAPPDATA%\UniversalDeviceToolkit` | 设置自动迁移 |
 | 自动化环境变量 | `LLT_*` + `UDT_*`（双写） | 用户脚本兼容；同时提供 UDT 别名 |

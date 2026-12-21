@@ -232,7 +232,7 @@ README screenshots use a 1300 by 850 logical main window; record the DPI scale a
 
 ## Distribution channels
 
-GitHub Releases is the maintained download source. The 6.x winget ID is `SSC-STUDIO.UniversalDeviceToolkit`; the 6.1.6 manifest set is staged under `Packaging/winget/` and the release workflow regenerates and validates the same shape, but the package remains pending until the upstream `microsoft/winget-pkgs` PR is accepted. The Scoop bucket has not yet been published. Do not advertise working package-manager installation commands before those channels exist.
+GitHub Releases is the maintained download source. The 6.x Scoop bucket is live at `https://github.com/SSC-STUDIO/scoop-bucket` (`universaldevicetoolkit` v6.1.7). The 6.x winget ID is `SSC-STUDIO.UniversalDeviceToolkit`; the `6.1.7` manifest set is staged under `Packaging/winget/` and submitted upstream at `microsoft/winget-pkgs#513168` (pending CLA/review). Experimental unsigned x64 Linux AppImage and DEB packages are attached to `v6.1.7` with `UniversalDeviceToolkit_v6.1.7_Experimental_SHA256.txt`.
 
 After publishing a stable release and final hashes, use `Packaging/Prepare-PackageManifests.ps1` and `Packaging/Test-PackageManifests.ps1` to prepare and validate the new identities. Submit winget to `microsoft/winget-pkgs`; the planned Scoop manifest is `universaldevicetoolkit`. Legacy package IDs do not upgrade in place. Package-manager and promotional publication require their own release decision.
 

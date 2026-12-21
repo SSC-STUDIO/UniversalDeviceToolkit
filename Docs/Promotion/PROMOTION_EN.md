@@ -2,39 +2,41 @@
 
 Historical verification snapshot (2026-09-12): **v6.1.1** was the latest stable release at that time.
 
-Templates updated for the **v6.1.4** release dated 2026-10-10. Choose the default WebView2 Windows installer from [GitHub Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest). v6.1.4 also provides a separate Electron compatibility installer. Its Windows packages are **unsigned**; verify downloaded files against the attached SHA256 manifest. Both shells use the shared React UI and self-contained .NET Host. These templates disclose the maintainer's role. Chinese outreach is the current priority; see [COMMUNITY_OUTREACH.md](COMMUNITY_OUTREACH.md).
+Templates updated for the **v6.1.7** release dated 2026-12-21. Choose the default WebView2 Windows installer from [GitHub Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest) or Scoop (`SSC-STUDIO/scoop-bucket`). v6.1.7 also ships a separate Electron compatibility installer and experimental unsigned Linux x64 AppImage/DEB packages. All packages are **unsigned**; verify downloaded files against the attached SHA256 manifests. winget submission is pending review at `microsoft/winget-pkgs#513168`. These templates disclose the maintainer's role.
 
 ## One line
 
-I maintain UDT, a GPL-3.0 Windows toolkit for power modes, keyboard lighting and battery care on supported Lenovo Legion and LOQ laptops.
+I maintain UDT, a GPL-3.0 Windows toolkit (plus experimental Linux AppImage/DEB) for power modes, keyboard lighting and battery care on supported Lenovo Legion and LOQ laptops.
 
 ## Short post
 
-I maintain Universal Device Toolkit, an independent project based on Lenovo Legion Toolkit. Manage power modes, RGB and battery care on supported laptops; no account or telemetry. Stable v6.1.4 uses WebView2 with a self-contained .NET Host and offers a separate Electron compatibility installer using the same UI and Host. The Windows packages are unsigned and include SHA256 checksums. Windows downloads and source:
+I maintain Universal Device Toolkit (UDT), an independent GPL-3.0 continuation of Lenovo Legion Toolkit. Manage power modes, RGB, GPU modes and battery care with no account or telemetry. v6.1.7 offers WebView2 + Electron compatibility installers on Windows, a live Scoop bucket (`SSC-STUDIO/scoop-bucket`), and experimental Linux x64 AppImage/DEB builds via sysfs:
 https://github.com/SSC-STUDIO/UniversalDeviceToolkit
 
 ## Reddit or a relevant hardware community
 
-**Title:** I maintain UDT, an open-source Windows hardware toolkit for supported Legion / LOQ laptops
+**Title:** I maintain UDT, an open-source Legion / LOQ hardware toolkit (Windows + experimental Linux AppImage/DEB)
 
 **Body:**
 
-I'm the maintainer of Universal Device Toolkit (UDT), an independent GPL-3.0 project based on Lenovo Legion Toolkit. I'd like feedback from people with supported Lenovo laptops.
+I'm the maintainer of Universal Device Toolkit (UDT), an independent GPL-3.0 continuation of Lenovo Legion Toolkit. I'd appreciate real-hardware feedback from Legion / LOQ / IdeaPad Gaming owners.
 
-UDT brings power modes, keyboard lighting, GPU modes and battery care into one interface. The available controls depend on the model, firmware and drivers. Unsupported hardware controls are hidden in basic mode.
+UDT brings power modes, keyboard lighting, GPU modes and battery care into one interface. Available controls depend on the model, firmware and drivers; unsupported controls stay hidden in basic mode.
 
-The current stable release is v6.1.4. WebView2 is the default Windows shell and requires Microsoft Edge WebView2 Runtime; the .NET Host is bundled and self-contained. v6.1.4 offers a separate Electron compatibility installer with Chromium for unresolved WebView2 issues. The Windows packages are unsigned; check the SHA256 manifest for file integrity. Both shells share the React UI and .NET Host. UDT requires no account, collects no telemetry and installs no separate Windows background service. Keep the app in the tray for automation that needs to keep running; fully exiting stops it.
+What's in **v6.1.7** (2026-12-21):
+- **Windows:** default WebView2 installer (small, needs WebView2 Runtime) + separate Electron compatibility installer (bundles Chromium). Both share the React UI and self-contained .NET 10 Host. No account, no telemetry, no background service (leave it in the tray for automation/hotkeys).
+- **Scoop:** `scoop bucket add ssc-studio https://github.com/SSC-STUDIO/scoop-bucket && scoop install ssc-studio/universaldevicetoolkit` (winget PR is in review: `microsoft/winget-pkgs#513168`).
+- **Linux (experimental):** unsigned x64 `AppImage` and `.deb` builds are attached to v6.1.7 alongside the portable Host and `udt` diagnostics CLI (ACPI `platform_profile` fallback, battery conservation, keyboard backlight, telemetry; see `Docs/LINUX.md`).
+- **Unsigned builds:** please check the attached `SHA256.txt` / `Experimental_SHA256.txt` before running. macOS support is paused.
 
-Version 6.1 retired the plugin system and moved those capabilities into built-in features. Linux support remains experimental, without an official Linux Electron desktop release. macOS support is paused; its source is retained for future restoration.
+- Source & screenshots: https://github.com/SSC-STUDIO/UniversalDeviceToolkit
+- Download v6.1.7: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/tag/v6.1.7
 
-- Source and screenshots: https://github.com/SSC-STUDIO/UniversalDeviceToolkit
-- Download: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest
-
-If you try it, feedback with your full model name, Windows version and the control you need would help. Please leave out device serial numbers. If the project is useful, a GitHub star is welcome.
+If you try it, replies with your full model name, OS build and which control works or doesn't help a lot (please skip serial numbers; on Linux, `udt doctor` output is super helpful).
 
 ## Release blurb
 
-Universal Device Toolkit v6.1.4 provides power, lighting and battery controls on supported Lenovo laptops. The plugin system is retired; related capabilities are built in. Download `UniversalDeviceToolkitWebView2Setup-6.1.4.exe` from Releases and use the release's SHA256 file to verify it. Full and Online installer names are identical WebView2 aliases. Microsoft Edge WebView2 Runtime is required; the self-contained .NET Host is included. A separate Electron compatibility installer sharing the UI and Host is also available. The v6.1.4 Windows packages are unsigned; SHA256 verifies file integrity, not publisher identity.
+Universal Device Toolkit v6.1.7 ships non-blocking dashboard loading, smoother Edit Dashboard toggling, Linux refresh-interval casing parity, Host vendor-complement backoff, experimental Linux x64 AppImage/DEB builds, and a live Scoop bucket (`SSC-STUDIO/scoop-bucket`). Official packages are unsigned; verify downloads with the attached SHA256 manifests.
 
 ## Posting notes
 
