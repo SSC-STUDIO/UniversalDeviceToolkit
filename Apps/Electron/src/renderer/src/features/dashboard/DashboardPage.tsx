@@ -10,7 +10,6 @@ import { DEFAULT_DASHBOARD_GROUPS } from './components/dashboardItems'
 import DashboardSkeleton from './components/DashboardSkeleton'
 import SensorSection from './components/SensorSection'
 import { useFeaturesStore } from './stores/featuresStore'
-import { useSensorsStore } from './stores/sensorsStore'
 import { useLoadingStore } from '../../shared/state/loadingStore'
 import './components/dashboard.css'
 
@@ -47,13 +46,11 @@ export default function DashboardPage(): React.JSX.Element {
       await waitForHostReady()
       if (cancelled) return
 
-      // SensorSection owns the sensor subscription lifecycle (mount/unmount +
-      // persisted interval); parallel-load features, config, and initial sensor snapshot
-      // so the page transitions cleanly in a single unified frame without segmented flicker.
+      // SensorSection owns the initial snapshot and subscription lifecycle so slow
+      // sensor/WMI probes never block the feature cards from becoming interactive.
       const [, dashboardConfig] = await Promise.all([
         useFeaturesStore.getState().load(),
-        dashboardApi.getConfig(),
-        useSensorsStore.getState().loadSnapshot().catch(() => null)
+        dashboardApi.getConfig()
       ])
       if (cancelled) return
       const featuresError = useFeaturesStore.getState().error

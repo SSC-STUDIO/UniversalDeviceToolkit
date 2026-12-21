@@ -163,3 +163,19 @@ test('unmount before settings rejection prevents late snapshot reads and view st
   assert.equal(h.warnings.length, 0)
   assert.equal(h.listenerCount(), 0)
 })
+
+test('concurrent loadSnapshot calls share a single in-flight RPC request', async () => {
+  let resolveSnapshot
+  const pending = new Promise(resolve => { resolveSnapshot = resolve })
+  const h = harness({
+    visible: false,
+    getSnapshot: () => pending
+  })
+  const first = h.store.getState().loadSnapshot()
+  const second = h.store.getState().loadSnapshot()
+  assert.equal(h.reads.snapshot, 1)
+  resolveSnapshot({ ts: '2026-12-21T00:00:00Z', cpu: { usage: 55 } })
+  await Promise.all([first, second])
+  assert.equal(h.store.getState().snapshot.cpu.usage, 55)
+  assert.equal(h.reads.snapshot, 1)
+})

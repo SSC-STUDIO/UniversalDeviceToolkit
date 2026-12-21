@@ -7,6 +7,10 @@ import { subscribeUiVisibility } from '../../../shared/format/uiVisibility'
 import { logger } from '../../../shared/format/logger'
 import { notify } from '../../../shared/notifications'
 import { useNotificationCenter } from '../../../shared/notifications/notificationCenterStore'
+import {
+  readDashboardRefreshInterval,
+  withDashboardRefreshInterval
+} from '../../../shared/settings/dashboardScope'
 import { settingsApi } from '../../../shared/settings/settings'
 import { useSettingsStore } from '../../../shared/settings/settingsStore'
 import { useThemeStore } from '../../../shared/theme/themeStore'
@@ -57,12 +61,7 @@ function dismissLowPowerAdapterNotification(title: string): void {
 
 /** Saved refresh interval from the dashboard settings scope (default 1s). */
 function readSavedRefreshInterval(scopes: Record<string, unknown>): number {
-  const dashboard =
-    typeof scopes.dashboard === 'object' && scopes.dashboard !== null
-      ? (scopes.dashboard as Record<string, unknown>)
-      : {}
-  const raw = dashboard['SensorsRefreshIntervalSeconds']
-  return typeof raw === 'number' && Number.isFinite(raw) && raw >= 1 && raw <= 60 ? raw : 1
+  return readDashboardRefreshInterval(scopes)
 }
 
 type TemperatureUnit = 'C' | 'F'
@@ -922,7 +921,7 @@ export default function SensorSection(): React.JSX.Element {
       typeof scopesState.dashboard === 'object' && scopesState.dashboard !== null
         ? (scopesState.dashboard as Record<string, unknown>)
         : {}
-    const next = { ...currentDashboard, SensorsRefreshIntervalSeconds: seconds }
+    const next = withDashboardRefreshInterval(currentDashboard, seconds)
     useSettingsStore.getState().setScope('dashboard', next)
     settingsApi
       .set('dashboard', next)

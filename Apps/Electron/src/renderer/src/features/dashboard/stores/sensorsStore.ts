@@ -98,6 +98,7 @@ const offUpdated: (() => void)[] = []
 let lifecycleChain: Promise<void> = Promise.resolve()
 let subscriberCount = 0
 let activeIntervalSec = 1
+let inFlightSnapshot: Promise<void> | null = null
 
 function enqueueLifecycle(op: () => Promise<void>): Promise<void> {
   const next = lifecycleChain.then(op, op)
@@ -129,12 +130,24 @@ export const useSensorsStore = create<SensorsStoreState & SensorsStoreActions>((
   },
 
   loadSnapshot: async () => {
-    try {
-      const snapshot = await sensorsApi.getSnapshot()
-      set({ snapshot, trend: pushTrend(get().trend, snapshot) })
-    } catch (error) {
-      set({ error: (error as Error).message })
+    if (inFlightSnapshot != null) {
+      return inFlightSnapshot
     }
+    let request: Promise<void> | null = null
+    request = (async () => {
+      try {
+        const snapshot = await sensorsApi.getSnapshot()
+        set({ snapshot, trend: pushTrend(get().trend, snapshot) })
+      } catch (error) {
+        set({ error: (error as Error).message })
+      } finally {
+        if (inFlightSnapshot === request) {
+          inFlightSnapshot = null
+        }
+      }
+    })()
+    inFlightSnapshot = request
+    return request
   },
 
   start: async (intervalSec = 1) => {

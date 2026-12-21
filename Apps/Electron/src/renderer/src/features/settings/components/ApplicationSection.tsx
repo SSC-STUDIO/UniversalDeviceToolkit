@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Select, Switch, message } from 'antd'
 import { useTranslation } from 'react-i18next'
+import {
+  readDashboardRefreshInterval,
+  withDashboardRefreshInterval
+} from '../../../shared/settings/dashboardScope'
 import { settingsApi } from '../../../shared/settings/settings'
 import { softwareApi, type SoftwareDisablerApp, type SoftwareStatus } from '../../../shared/bridge/software'
 import { startupApi, type AutorunState } from '../api/startup'
@@ -222,16 +226,11 @@ export default function ApplicationSection(): React.JSX.Element {
   }
   const dashboardReady = typeof scopes.dashboard === 'object' && scopes.dashboard !== null
   const dashboardScope = dashboardReady ? (scopes.dashboard as AppSettings) : {}
-  const sensorRefreshInterval =
-    typeof dashboardScope['SensorsRefreshIntervalSeconds'] === 'number' &&
-    Number.isFinite(dashboardScope['SensorsRefreshIntervalSeconds']) &&
-    (dashboardScope['SensorsRefreshIntervalSeconds'] as number) >= 1
-      ? (dashboardScope['SensorsRefreshIntervalSeconds'] as number)
-      : 1
+  const sensorRefreshInterval = readDashboardRefreshInterval(scopes)
 
   const handleSensorIntervalChange = (value: number): void => {
     if (!dashboardReady) return
-    const next: AppSettings = { ...dashboardScope, SensorsRefreshIntervalSeconds: value }
+    const next: AppSettings = withDashboardRefreshInterval(dashboardScope, value)
     setScope('dashboard', next)
     settingsApi
       .set('dashboard', next)
