@@ -251,6 +251,9 @@ jobs:
       - name: Check source Unicode
         run: node Tools/CheckSourceUnicode/check-unicode.mjs
 
+      - name: Test star growth workflow
+        run: node --test .github/tests/star-growth.test.mjs
+
       - name: Lint Electron UI
         working-directory: Apps/Electron
         run: npm run lint

@@ -24,6 +24,10 @@ updates:
           - "System.*"
           - "Microsoft.Extensions.*"
           - "Microsoft.NET.Test.Sdk"
+      serilog:
+        patterns:
+          - "Serilog"
+          - "Serilog.*"
       ui-dependencies:
         patterns:
           - "PixiEditor.ColorPicker*"

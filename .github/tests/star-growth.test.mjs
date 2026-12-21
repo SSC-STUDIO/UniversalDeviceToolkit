@@ -80,8 +80,9 @@ test('reports the current campaign, actual watchers and last comment page', () =
   assert.match(result, /Stars:\*\* `30` \(\+2 since last digest\)/)
   assert.match(result, /watching `0`/)
   assert.match(result, /Progress to 100 stars:\*\* 30%.*Remaining:\*\* 70/)
-  assert.match(result, /Bilibili and V2EX/)
-  assert.match(result, /HelloGitHub #3383/)
+  assert.match(result, /winget\/AlternativeTo/)
+  assert.match(result, /r\/LenovoLegion, V2EX, one Bilibili video/)
+  assert.match(result, /first of each month/)
 })
 
 test('uses the original issue baseline, including zero, before the first comment', () => {
