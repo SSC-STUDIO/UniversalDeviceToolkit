@@ -23,7 +23,7 @@ Provenance, verified 2026-12-21 through the GitHub API and the release assets:
 
 Installer facts that the manifest relies on (from `Apps/Electron/electron-builder.yml` and `Apps/Electron/buildResources/installer.nsh`):
 
-- Installer type is **`nsis`**: the binary is an electron-builder NSIS installer (`oneClick: false`, `perMachine: true`), confirmed by the `Nullsoft Install System` marker in the packaged setup executable.
+- Installer type is **`nullsoft`** (winget's enum name for NSIS installers): the binary is an electron-builder NSIS installer (`oneClick: false`, `perMachine: true`), confirmed by the `Nullsoft Install System` marker in the packaged setup executable.
 - Silent switch is **`/S`** for both `Silent` and `SilentWithProgress`; never use `--silent`, `/SILENT` or `/VERYSILENT`.
 - It installs **per machine** to `%ProgramFiles%\Universal Device Toolkit`, so the manifest declares `Scope: machine`.
 - The installer UI is multilingual but the default WebView2 package requires the **Microsoft Edge WebView2 Runtime** on the target machine; winget does not install that runtime for you.
@@ -49,7 +49,7 @@ winget uninstall SSC-STUDIO.UniversalDeviceToolkit
 
 ## Relationship to `Prepare-PackageManifests.ps1`
 
-`Packaging/Prepare-PackageManifests.ps1` generates a versioned tree at `Packaging/winget/manifests/s/SSC-STUDIO/UniversalDeviceToolkit/<version>/` (the path the release workflow validates) and emits `InstallerType: nsis` with explicit `/S` silent switches; `Packaging/Test-PackageManifests.ps1` asserts the same value, and the checked-in v6.1.7 set above follows that style. The release workflow regenerates and validates the nested tree for each release; this folder is the maintainer staging copy for the upstream winget-pkgs submission.
+`Packaging/Prepare-PackageManifests.ps1` generates a versioned tree at `Packaging/winget/manifests/s/SSC-STUDIO/UniversalDeviceToolkit/<version>/` (the path the release workflow validates) and emits `InstallerType: nullsoft` with explicit `/S` silent switches; `Packaging/Test-PackageManifests.ps1` asserts the same value, and the checked-in v6.1.7 set above follows that style. The release workflow regenerates and validates the nested tree for each release; this folder is the maintainer staging copy for the upstream winget-pkgs submission.
 
 ## Release checklist
 

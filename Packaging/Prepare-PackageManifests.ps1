@@ -272,7 +272,7 @@ $wingetInstallerManifest = @"
 
 PackageIdentifier: SSC-STUDIO.UniversalDeviceToolkit
 PackageVersion: $Version
-InstallerType: nsis
+InstallerType: nullsoft
 Scope: machine
 UpgradeBehavior: install
 ReleaseDate: $ReleaseDate
