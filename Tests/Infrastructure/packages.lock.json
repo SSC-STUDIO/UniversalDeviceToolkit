@@ -4,9 +4,9 @@
     "net10.0": {
       "FluentAssertions": {
         "type": "Direct",
-        "requested": "[8.11.0, )",
-        "resolved": "8.11.0",
-        "contentHash": "dZqOxys9uY/0vO5BAwFtDECkFNSr9vWGwHa1fwZyuM1xAMbI4wiPTUBR2nH5e6R2/bQkXegxFY1B/oU1yqNNOw=="
+        "requested": "[8.12.1, )",
+        "resolved": "8.12.1",
+        "contentHash": "HkFgtJE4s/KGeHw957mkNIaszZMkChUvHRDlLkFPUS6o1OZgVibJXuqQTvWMD/e2f3gX02CYSXZFFIBBNYiuDQ=="
       },
       "xunit": {
         "type": "Direct",

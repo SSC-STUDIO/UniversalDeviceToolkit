@@ -10,9 +10,9 @@
       },
       "FluentAssertions": {
         "type": "Direct",
-        "requested": "[8.11.0, )",
-        "resolved": "8.11.0",
-        "contentHash": "dZqOxys9uY/0vO5BAwFtDECkFNSr9vWGwHa1fwZyuM1xAMbI4wiPTUBR2nH5e6R2/bQkXegxFY1B/oU1yqNNOw=="
+        "requested": "[8.12.1, )",
+        "resolved": "8.12.1",
+        "contentHash": "HkFgtJE4s/KGeHw957mkNIaszZMkChUvHRDlLkFPUS6o1OZgVibJXuqQTvWMD/e2f3gX02CYSXZFFIBBNYiuDQ=="
       },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
@@ -37,9 +37,9 @@
       },
       "xunit.runner.visualstudio": {
         "type": "Direct",
-        "requested": "[4.0.1, )",
-        "resolved": "4.0.1",
-        "contentHash": "8CoAaZkniVekR1ycJyxn+hOz+6ZQCDPcoIsIs6ujd4WyFcBMlxGNU15Qb8Uxd4iO4UmOuETb0M6vzBbwX/mfLA=="
+        "requested": "[4.0.2, )",
+        "resolved": "4.0.2",
+        "contentHash": "zRaPcOvd5MTEJlYqRVf4J3zgr2yNL/QDUV13hNJAumjHOwEXvAnSBqSoWTkILdFXbWyQ+VJki7eTWoLJwv5AhQ=="
       },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
@@ -138,7 +138,7 @@
       "universaldevicetoolkit.tests.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "FluentAssertions": "[8.11.0, )",
+          "FluentAssertions": "[8.12.1, )",
           "xunit": "[2.9.3, )"
         }
       },
