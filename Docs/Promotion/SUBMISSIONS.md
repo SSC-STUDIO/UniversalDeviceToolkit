@@ -12,8 +12,9 @@ V2EX post remains a draft pending login and a check of the node rules.
 
 | Venue | Type | Status | Date | Notes |
 |-------|------|--------|------|-------|
-| Bilibili | Chinese image dynamic | Published; standalone page verified | 2026-09-12 | [Published dynamic](https://t.bilibili.com/1247018276693737474), ChenRunsen, 11:07 Asia/Shanghai. Title: UDT：拯救者开源硬件工具. Chinese screenshot, topic 开源软件合集, repository and download links verified. Exact copy in [PROMOTION_CN.md](PROMOTION_CN.md); no video published |
-| V2EX 分享创造 | Chinese maintainer introduction | Draft ready; not published | 2026-09-12 | Complete post with Chinese screenshot and download links in [PROMOTION_CN.md](PROMOTION_CN.md). Not logged in; user clarified that only Bilibili was logged in, so this publishing step covered Bilibili. Check node rules and duplicate posts before publishing |
+| Bilibili | Chinese image dynamic (`v6.1.7` + `v6.1.1`) | Published; standalone page verified | 2026-12-22 | Latest: [v6.1.7 dynamic](https://www.bilibili.com/opus/1284635198005182471), ChenRunsen, 2026-12-22 20:00 Asia/Shanghai (`visible: true`, `in_audit: false`, 1 image). Prior: [v6.1.1 dynamic](https://t.bilibili.com/1247018276693737474) (2026-09-12). No video published yet |
+| V2EX 分享创造 | Chinese maintainer introduction | Blocked by invite activation | 2026-12-22 | Logged in as `chenrunsen778` (Cloudflare cleared), redirected to `v2ex.com/invite/activate` (requires invite code or Solana `$V2EX` balance). Draft remains ready in [PROMOTION_CN.md](PROMOTION_CN.md) |
+| Reddit r/LenovoLegion | English maintainer post | Zero duplicates; draft staging | 2026-12-22 | Logged in as `u/Whole_Statement_2749`. Search confirmed 0 existing UDT posts; rule #4 forbids pure promo/spam while pinned LLT releases indicate substantive OSS releases are welcome. Draft staged from [PROMOTION_EN.md](PROMOTION_EN.md) for maintainer review before clicking Post |
 | awesome-dotnet | awesome-list PR | Open (status updated) | 2026-12-21 | Rechecked #1505 https://github.com/quozd/awesome-dotnet/pull/1505 : still open; posted one concise v6.1.7 + experimental Linux status comment on 2026-12-21. Do not open another submission |
 | awesome-windows | awesome-list PR | Skipped | 2026-07-07 | canonical repo 0PandaDEV/awesome-windows; maintainer hostile to AI PRs (hidden anti-AI README comment + visible CAUTION rejecting vibecoded slop). Revisit if stance softens |
 | electron/apps | Electron app directory | Prepared, blocked | 2026-08-31 | Entry ready on fork branch https://github.com/SSC-STUDIO/apps/tree/add-universal-device-toolkit (`apps/universal-device-toolkit/`, category Utilities, 512x512 icon). PR creation blocked by the repo's own anti-spam restriction -- `gh pr create` and the REST API both reject with a permissions/404 error matching GitHub's "limit who can open pull requests to collaborators" setting (likely enabled against AI-generated submission floods). No PR opened. Revisit later or ask a maintainer for contributor access |
@@ -29,7 +30,7 @@ V2EX post remains a draft pending login and a check of the node rules.
 
 | Date | Stars | Delta | Notes |
 |------|-------|-------|-------|
-| 2026-12-21 (status check) | 38 | +8 since 2026-09-12 | Shipped `v6.1.7` (with experimental Linux x64 AppImage/DEB attached), published `SSC-STUDIO/scoop-bucket`, opened `microsoft/winget-pkgs#513168`, rewrote Discussion #155, replied to #157, retired #158 / `star-growth.yml`, closed overlapping PR #231, and updated HelloGitHub #3383 and awesome-dotnet #1505 |
+| 2026-12-22 (outreach) | 38 | +0 since 2026-12-21 | Published [Bilibili v6.1.7 dynamic](https://www.bilibili.com/opus/1284635198005182471). V2EX blocked by invite-code activation wall; `r/LenovoLegion` logged in with 0 duplicates (draft staged). `winget-pkgs#513168` passed CLA + `01`–`03` and updated to schema `1.28.0` + `MinimumOSVersion: 10.0.10240.0` + `Microsoft.EdgeWebView2Runtime` dep per review |
 | 2026-09-12 (campaign baseline) | 30 | +2 since 2026-08-23 | GitHub live count before the Bilibili post. Updated HelloGitHub #3383 and published the Bilibili dynamic; V2EX remains a draft. Growth predates this campaign and is not attributed to today's work |
 | 2026-08-23 | 28 | +10 | README hero + trailer + retaken console screenshots; PROMOTION_* restored |
 | 2026-07-07 | 18 | 0 | OpenAI Founders Hub 申请 [VERIFY] 用真实数据填默认（[CONFIRM] 等你核）；SUBMISSIONS winget-pkgs 错误修正；awesome-dotnet PR #1466 open+mergeable+0 comments；首发三站文案齐备，等你今晚或明天首发 |
@@ -157,7 +158,7 @@ https://github.com/SSC-STUDIO/UniversalDeviceToolkit
   platforms anti-cheat and it hurts the project's reputation.
 - One venue at a time so each submission is well written for that community.
 
-Last updated: **2026-12-21** (`v6.1.7` published with experimental Linux x64 AppImage/DEB, `SSC-STUDIO/scoop-bucket` live, `microsoft/winget-pkgs#513168` opened, Discussion #155 rewritten, #158 retired, HelloGitHub #3383 & awesome-dotnet #1505 updated). Unchanged directory rows retain their historical dates and are not new live checks.
+Last updated: **2026-12-22** (Bilibili `v6.1.7` dynamic live, `r/LenovoLegion` checked with 0 duplicates, V2EX invite-activation blocker noted, `winget-pkgs#513168` updated per review). Unchanged directory rows retain their historical dates and are not new live checks.
 
 Previously: 2026-08-31 (awesome-dotnet: #1466 was self-closed with no
 maintainer review; fork/branch gone so reopen failed; replacement PR #1505
