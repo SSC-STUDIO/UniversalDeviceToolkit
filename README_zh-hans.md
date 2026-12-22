@@ -148,7 +148,7 @@ CI 要求 WebView2 安装包不超过 40,000,000 字节。启动时间与内存�
 
 > [!NOTE]
 > **当前稳定版：v6.1.7。** 控制台不再被首帧传感器阻塞，自定义面板取消勾选后保留至保存，对齐 Linux 刷新间隔字段大小写，新增 Host 缺传感器补全退避，并合入 12 月 Linux ACPI / 托盘 / 无 PowerShell 裁剪修复。请使用附带的 SHA256 清单校验下载文件。Windows 安装包不签名。Azure Trusted Signing 已不再属于发布流程。主程序使用 `vX.Y.Z` 标签发布。历史插件目录发布（`plugin-catalog` / `plugin-catalog-preview`）仅作归档，插件系统已在 6.1 退役，宿主不再读取。
-> **winget 说明：** 6.x 包 ID `SSC-STUDIO.UniversalDeviceToolkit` 已提交至 [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168)（待 CLA/审核）；旧的 Lenovo Legion Toolkit 包不支持原地升级。Scoop bucket 已上线（`SSC-STUDIO/scoop-bucket`）。
+> **winget 说明：** 6.x 包 ID `SSC-STUDIO.UniversalDeviceToolkit` 已提交至 [microsoft/winget-pkgs#513168](https://github.com/microsoft/winget-pkgs/pull/513168)（全部自动校验已通过，待审核合并）；旧的 Lenovo Legion Toolkit 包不支持原地升级。Scoop bucket 已上线（`SSC-STUDIO/scoop-bucket`）。
 
 - **GitHub Releases**：从 [Releases](https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/latest) 优先下载 `UniversalDeviceToolkitWebView2Setup-<version>.exe`。内含完整应用、全部语言与自包含 .NET Host，需要系统已安装 WebView2 Runtime。Full 与 Online 是内容相同的 WebView2 更新兼容别名。设置与数据会自动迁移，包管理器安装需改用 6.x 新 ID。
 - **Electron 兼容包（6.1.4 起）**：`UniversalDeviceToolkitCompatibilitySetup-<version>.exe` 内嵌 Chromium 和自包含 Host，原生 NSIS 安装页面不依赖 WebView2。Runtime 修复后仍有兼容问题时可选择此包。两壳替换同一套安装并共享设置，应用内更新各自保持同渠道；缺少匹配资产会明确提示。
