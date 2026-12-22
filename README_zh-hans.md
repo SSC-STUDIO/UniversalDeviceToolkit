@@ -30,7 +30,7 @@
 
 <a href="Assets/UDT_Promo_zh.mp4"><img src="Assets/UDT_Promo_poster.jpg" width="700" alt="通用设备工具箱 30 秒宣传片" /></a>
 
-<sub>我们自己剪的 30 秒中文旁白：开源、不用账号、不碰遥测。<a href="Assets/UDT_Promo_zh.mp4">播放 MP4</a> · <a href="README.md">English</a></sub>
+<sub>30 秒中文旁白宣传片（基于 v6.1.7 真实界面，传感器为模拟演示数据）：开源、不用账号、不碰遥测。<a href="Assets/UDT_Promo_zh.mp4">播放 MP4</a> · <a href="README.md">English</a></sub>
 
 </div>
 

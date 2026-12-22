@@ -33,7 +33,7 @@
 
 <a href="Assets/UDT_Promo_en.mp4"><img src="Assets/UDT_Promo_poster.jpg" width="700" alt="Universal Device Toolkit 30-second trailer" /></a>
 
-<sub>30 seconds, English voiceover: open source, no account, no telemetry. <a href="Assets/UDT_Promo_en.mp4">Play the MP4</a> · <a href="README_zh-hans.md">中文版</a></sub>
+<sub>30 seconds, v6.1.7 UI preview (simulated telemetry) with English voiceover: open source, no account, no telemetry. <a href="Assets/UDT_Promo_en.mp4">Play the MP4</a> · <a href="README_zh-hans.md">中文版</a></sub>
 
 </div>
 

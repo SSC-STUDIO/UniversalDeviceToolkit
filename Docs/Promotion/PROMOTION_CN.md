@@ -29,7 +29,7 @@ UDT 无需账号，不收集遥测，也不安装独立 Windows 后台服务。�
 
 **建议标签**：开源软件、联想拯救者、电脑工具、GitHub、笔记本
 
-**素材**：[中文界面截图](../../Assets/Screenshot_zh-hans.png)、[现有中文宣传片](../../Assets/UDT_Promo_zh.mp4)、[现有封面](../../Assets/UDT_Promo_poster.jpg)。旧宣传片发布前逐句检查字幕与画面，避免把旧版界面、资源占用或兼容性承诺当成当前版本的实测结论。
+**素材**：[中文界面截图](../../Assets/Screenshot_zh-hans.png)、[中文宣传片](../../Assets/UDT_Promo_zh.mp4)、[封面](../../Assets/UDT_Promo_poster.jpg)。当前 `UDT_Promo_zh.mp4` 已重制为 `v6.1.7` 真实界面演示（传感器为模拟数据，标注于画面右上角）；B 站投稿仍建议优先补一段实机录屏。
 
 ### 新录 30 秒演示脚本
 
