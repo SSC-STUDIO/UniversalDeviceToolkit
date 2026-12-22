@@ -227,17 +227,17 @@ $wingetLocaleManifestPath = Join-Path $wingetVersionDirectory 'SSC-STUDIO.Univer
 $wingetInstallerManifestPath = Join-Path $wingetVersionDirectory 'SSC-STUDIO.UniversalDeviceToolkit.installer.yaml'
 
 $wingetVersionManifest = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.10.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.version.1.28.0.schema.json
 
 PackageIdentifier: SSC-STUDIO.UniversalDeviceToolkit
 PackageVersion: $Version
 DefaultLocale: en-US
 ManifestType: version
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 "@
 
 $wingetLocaleManifest = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
 
 PackageIdentifier: SSC-STUDIO.UniversalDeviceToolkit
 PackageVersion: $Version
@@ -250,8 +250,8 @@ PackageUrl: https://github.com/SSC-STUDIO/UniversalDeviceToolkit
 License: GPL-3.0
 LicenseUrl: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/blob/master/LICENSE
 Copyright: Copyright (C) Universal Device Toolkit contributors
-ShortDescription: Lightweight open-source Windows device toolkit - Legion hardware control, plugins, no telemetry.
-Description: Universal Device Toolkit (UDT) is a lightweight, open-source Windows utility. Supported Lenovo Legion, LOQ, and IdeaPad Gaming laptops get direct hardware controls (power modes, RGB, dGPU, battery, Custom Mode, and more). Other Lenovo models and non-Lenovo PCs run in basic mode with plugins, system optimization, themes, and updates. No background service, no telemetry, no account.
+ShortDescription: Open-source Vantage alternative for supported Lenovo Legion, LOQ and IdeaPad Gaming laptops; no account, no telemetry.
+Description: Universal Device Toolkit (UDT) is a GPL-3.0 Windows utility for supported Lenovo Legion, LOQ and IdeaPad Gaming laptops, with power modes, keyboard lighting, GPU modes, battery care, sensors and automation. Other PCs run in basic mode and hide unsupported hardware controls. UDT installs no background service, requires no account and collects no telemetry. The default WebView2 installer requires Microsoft Edge WebView2 Runtime and is published unsigned; verify the attached SHA256 manifest.
 Moniker: universaldevicetoolkit
 Tags:
 - lenovo
@@ -264,14 +264,18 @@ Tags:
 - hardware-control
 ReleaseNotesUrl: https://github.com/SSC-STUDIO/UniversalDeviceToolkit/releases/tag/v$Version
 ManifestType: defaultLocale
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 "@
 
 $wingetInstallerManifest = @"
-# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+# yaml-language-server: `$schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
 
 PackageIdentifier: SSC-STUDIO.UniversalDeviceToolkit
 PackageVersion: $Version
+MinimumOSVersion: 10.0.10240.0
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.EdgeWebView2Runtime
 InstallerType: nullsoft
 Scope: machine
 UpgradeBehavior: install
@@ -284,7 +288,7 @@ Installers:
     Silent: /S
     SilentWithProgress: /S
 ManifestType: installer
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 "@
 
 Write-Utf8NoBomFile -Path $wingetVersionManifestPath -Content $wingetVersionManifest
